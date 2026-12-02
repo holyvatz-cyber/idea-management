@@ -513,7 +513,9 @@ function buildIdeas(exp,S){
   }
   // report date
   let rep=dayOf(S.reportDate);
-  if(rep===null){const subs=ideas.map(i=>i.sub).filter(x=>x!==null);rep=subs.length?Math.max(...subs):(ideas.length?Math.max(...ideas.map(i=>i.date)):Math.floor(Date.now()/DAY));}
+  if(rep===null){const subs=ideas.map(i=>i.sub).filter(x=>x!==null);rep=subs.length?Math.max(...subs):(ideas.length?Math.max(...ideas.map(i=>i.date)):Math.floor(Date.now()/DAY));
+    // datum exportu z názvu souboru (např. 2026-12-02_poka-export…), pokud je novější
+    const fm=exp&&exp.file?String(exp.file).match(/(20\d\d)-(\d\d)-(\d\d)/):null; if(fm){const fd=dMake(+fm[1],+fm[2],+fm[3]); if(fd>rep&&fd<=Math.floor(Date.now()/DAY)+1) rep=fd;}}
   for(const i of ideas){ i.age=(i.phase==='done'||i.phase==='rej')?null:rep-i.date; }
   ideas.sort((a,b)=>a.date-b.date||String(a.id).localeCompare(String(b.id)));
   return {ideas,rep,issues};
@@ -691,7 +693,7 @@ dPhoto:'Foto / video',dSrc:'Zdroj',dNote:'Poznámka',dCo:'Co a kde zlepšujete?'
 korT:'Korekce (ruční oprava)',korH:'Vyplněná hodnota má přednost před exportem a platí i po nahrání nového exportu.',korPhase:'Fáze',korArea:'Výrobní oblast',korRew:'Odměna Fáze I (Kč)',korSav:'Přínos (Kč/rok, 0 = žádný)',korNote:'Poznámka',
 keep:'— beze změny —',save:'Uložit',del:'Smazat',cancel:'Zrušit',add:'Přidat',edit:'Upravit',korMark:'opraveno',
 stTitle:'Nastavení',stSub:'Vše se ukládá jen v tomto prohlížeči. Pro zálohu nebo předání kolegovi uložte nastavení do souboru.',
-stParams:'Parametry',pPlant:'Kód závodu v POKA',pPlantH:'Řádky jiných závodů se ignorují; bez závodu se započítají.',pRep:'Datum reportu (ruční přepis)',pRepH:'Prázdné = nejnovější „Submitted Date“ z exportu.',
+stParams:'Parametry',pPlant:'Kód závodu v POKA',pPlantH:'Řádky jiných závodů se ignorují; bez závodu se započítají.',pRep:'Datum reportu (ruční přepis)',pRepH:'Prázdné = datum z názvu souboru exportu, jinak nejnovější „Submitted Date“.',
 pChar:'Odvod z odměn na charitu (%)',pOrg:'Příspěvek organizace (× odvod, %)',pHc:'Počet zaměstnanců závodu',pFx:'Kurz CZK/EUR',pFxH:'Pro zobrazení v EUR (EN) a benchmark.',
 stManual:'Doplňkové nápady',stManualH:'Nápady mimo formulář POKA (např. řízené v Issue managementu). Zpracují se stejně jako řádky exportu.',
 mAdd:'Přidat doplňkový nápad',mId:'ID (jedinečné, např. IM-5089)',mDate:'Datum podání',mTitle:'Název nápadu',mNames:'Předkladatel / tým',mLoc:'Lokace',mArea:'Výrobní oblast',mFocus:'Oblasti zaměření',
@@ -810,7 +812,7 @@ dPhoto:'Photo / video',dSrc:'Source',dNote:'Note',dCo:'What and where are you im
 korT:'Correction (manual override)',korH:'A filled value takes precedence over the export and also applies after uploading a new export.',korPhase:'Status',korArea:'Production area',korRew:'Reward Phase I (CZK)',korSav:'Benefit (CZK/year, 0 = none)',korNote:'Note',
 keep:'— no change —',save:'Save',del:'Delete',cancel:'Cancel',add:'Add',edit:'Edit',korMark:'corrected',
 stTitle:'Settings',stSub:'Everything is stored only in this browser. To back up or hand over to a colleague, save the settings to a file.',
-stParams:'Parameters',pPlant:'Plant code in POKA',pPlantH:'Rows of other plants are ignored; rows without a plant are included.',pRep:'Report date (manual override)',pRepH:'Empty = latest “Submitted Date” in the export.',
+stParams:'Parameters',pPlant:'Plant code in POKA',pPlantH:'Rows of other plants are ignored; rows without a plant are included.',pRep:'Report date (manual override)',pRepH:'Empty = date from the export file name, otherwise the latest “Submitted Date”.',
 pChar:'Reward deduction to charity (%)',pOrg:'Organisation contribution (× deduction, %)',pHc:'Plant headcount',pFx:'CZK/EUR rate',pFxH:'For EUR display (EN) and the benchmark.',
 stManual:'Additional ideas',stManualH:'Ideas outside the POKA form (e.g. managed in Issue management). Processed like export rows.',
 mAdd:'Add an additional idea',mId:'ID (unique, e.g. IM-5089)',mDate:'Submission date',mTitle:'Idea title',mNames:'Submitter / team',mLoc:'Location',mArea:'Production area',mFocus:'Focus areas',
@@ -1238,7 +1240,7 @@ async function importWorkbook(wb,name){
     if(nm.length)S.nameMap=nm;if(am.length)S.areaMap=am;}
   const v=(x,d)=>x===null||x===undefined||x===''?d:x;
   S.charity=+v(get('Metodika','C6'),S.charity);S.orgMult=+v(get('Metodika','C7'),S.orgMult);S.plant=String(v(get('Metodika','C9'),S.plant));
-  const ov=get('Metodika','C8');S.reportDate=ov!==null&&ov!==''&&typeof ov==='number'?iso(dayOf(ov)):'';
+  S.reportDate='';
   S.headcount=+v(get('Benchmark','C6'),S.headcount);S.fx=+v(get('Benchmark','C7'),S.fx);
   const n=wb.Sheets['Návratnost'];if(n){const a=aoa(n);let sec='';for(const r of a){if(!r)continue;const b=strip(r[1]);if(b.startsWith('c  odhad'))sec='C';if(b.startsWith('d  model'))sec='D';if(b.startsWith('e  kontrola'))sec='E';
     if(b.startsWith('oceneni a akce'))S.costs.events=+v(r[2],0);if(b.startsWith('hodiny technickeho'))S.costs.hours=+v(r[2],0);if(b.startsWith('sazba hodiny'))S.costs.rate=+v(r[2],0);if(b.startsWith('dalsi naklady'))S.costs.extra=+v(r[2],0);

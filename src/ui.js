@@ -400,7 +400,7 @@ async function importWorkbook(wb,name){
     if(nm.length)S.nameMap=nm;if(am.length)S.areaMap=am;}
   const v=(x,d)=>x===null||x===undefined||x===''?d:x;
   S.charity=+v(get('Metodika','C6'),S.charity);S.orgMult=+v(get('Metodika','C7'),S.orgMult);S.plant=String(v(get('Metodika','C9'),S.plant));
-  const ov=get('Metodika','C8');S.reportDate=ov!==null&&ov!==''&&typeof ov==='number'?iso(dayOf(ov)):'';
+  S.reportDate='';
   S.headcount=+v(get('Benchmark','C6'),S.headcount);S.fx=+v(get('Benchmark','C7'),S.fx);
   const n=wb.Sheets['Návratnost'];if(n){const a=aoa(n);let sec='';for(const r of a){if(!r)continue;const b=strip(r[1]);if(b.startsWith('c  odhad'))sec='C';if(b.startsWith('d  model'))sec='D';if(b.startsWith('e  kontrola'))sec='E';
     if(b.startsWith('oceneni a akce'))S.costs.events=+v(r[2],0);if(b.startsWith('hodiny technickeho'))S.costs.hours=+v(r[2],0);if(b.startsWith('sazba hodiny'))S.costs.rate=+v(r[2],0);if(b.startsWith('dalsi naklady'))S.costs.extra=+v(r[2],0);

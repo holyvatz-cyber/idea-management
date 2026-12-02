@@ -168,7 +168,9 @@ function buildIdeas(exp,S){
   }
   // report date
   let rep=dayOf(S.reportDate);
-  if(rep===null){const subs=ideas.map(i=>i.sub).filter(x=>x!==null);rep=subs.length?Math.max(...subs):(ideas.length?Math.max(...ideas.map(i=>i.date)):Math.floor(Date.now()/DAY));}
+  if(rep===null){const subs=ideas.map(i=>i.sub).filter(x=>x!==null);rep=subs.length?Math.max(...subs):(ideas.length?Math.max(...ideas.map(i=>i.date)):Math.floor(Date.now()/DAY));
+    // datum exportu z názvu souboru (např. 2026-12-02_poka-export…), pokud je novější
+    const fm=exp&&exp.file?String(exp.file).match(/(20\d\d)-(\d\d)-(\d\d)/):null; if(fm){const fd=dMake(+fm[1],+fm[2],+fm[3]); if(fd>rep&&fd<=Math.floor(Date.now()/DAY)+1) rep=fd;}}
   for(const i of ideas){ i.age=(i.phase==='done'||i.phase==='rej')?null:rep-i.date; }
   ideas.sort((a,b)=>a.date-b.date||String(a.id).localeCompare(String(b.id)));
   return {ideas,rep,issues};
