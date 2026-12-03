@@ -1,6 +1,6 @@
 # Idea management · Knauf Insulation
 
-Přehled zlepšovacích nápadů z exportu POKA (šablona *Zlepšovací nápad*): manažerský dashboard, analýza, žebříček zlepšovatelů, akční seznam otevřených nápadů, návratnost (ROI) a benchmark se světovými studiemi. Česky i anglicky (v angličtině částky v EUR), světlý i tmavý režim, export do Excelu a PowerPointu.
+Přehled zlepšovacích nápadů z exportu POKA (šablona *Zlepšovací nápad*): manažerský dashboard, analýza, žebříček zlepšovatelů, akční seznam otevřených nápadů, návratnost (ROI) a benchmark se světovými studiemi. Česky i anglicky (v angličtině částky v EUR), světlý i tmavý režim, export do Excelu a PowerPointu – včetně kompletního excelového přehledu (sešit s dashboardem, vzorci a grafy), který aplikace naplní aktuálními daty.
 
 **Aplikace neobsahuje žádná firemní data.** Po otevření nahrajte export *Form completions* z POKA (.xlsx) – nebo celý sešit `Idea_Management_Krupka.xlsx` včetně doplňkových nápadů a korekcí. Soubor se zpracuje jen ve vašem prohlížeči a nikam se neodesílá. Nastavení, korekce a doplňkové nápady se ukládají jen v daném prohlížeči a lze je zálohovat do souboru JSON.
 

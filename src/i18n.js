@@ -1,6 +1,6 @@
 /* ---------- texty CZ / EN ---------- */
 const T={
-cs:{appTitle:'Idea management',year:'Rok',all:'Vše',export:'Export',exportXlsx:'Excel s daty a přehledy',exportPptx:'Prezentace pro management (PPTX)',exportPrint:'Tisk / PDF',
+cs:{appTitle:'Idea management',year:'Rok',all:'Vše',export:'Export',exportWb:'Excelový přehled Idea management (sešit s dashboardem)',wbDone:'Sešit stažen – Excel po otevření vše přepočítá (případně povolte úpravy).',exportXlsx:'Excel – data a tabulky',exportPptx:'Prezentace pro management (PPTX)',exportPrint:'Tisk / PDF',
 upload:'Nahrát export',choose:'Vybrat soubor',demo:'Vyzkoušet na ukázkových datech',dropHere:'Pusťte soubor sem',
 emptyTitle:'Zlepšovací nápady na jednom místě',emptyLead:'Přetáhněte sem export z POKA (Form completions, šablona Zlepšovací nápad) ve formátu .xlsx – nebo celý sešit Idea_Management_Krupka.xlsx včetně doplňkových nápadů a korekcí.',
 privacy:'Soubor se zpracuje jen ve vašem prohlížeči a nikam se neodesílá. Aplikace neobsahuje žádná firemní data.',
@@ -119,7 +119,7 @@ rowsN:n=>`${n} řádků`,confirmDel:'Smazat?',demoNoSave:'V ukázkovém režimu 
 pptT:'Zlepšovací nápady',pptKpi:'Klíčové ukazatele',pptTrend:'Vývoj a klíčová zjištění',pptMix:'Fáze a oblasti zaměření',pptPeople:'Lidé a realizace',pptRoi:'Návratnost a charita',pptAction:'Akční seznam – nejstarší otevřené nápady',pptBench:'Benchmark',
 xlsIdeas:'Nápady',xlsAction:'Akční seznam',xlsPeople:'Zlepšovatelé',xlsKpi:'Ukazatele',generating:'Připravuji soubor…'
 },
-en:{appTitle:'Idea management',year:'Year',all:'All',export:'Export',exportXlsx:'Excel with data and overviews',exportPptx:'Management presentation (PPTX)',exportPrint:'Print / PDF',
+en:{appTitle:'Idea management',year:'Year',all:'All',export:'Export',exportWb:'Idea management Excel overview (workbook with dashboard)',wbDone:'Workbook downloaded – Excel recalculates everything on opening (enable editing if asked).',exportXlsx:'Excel – data and tables',exportPptx:'Management presentation (PPTX)',exportPrint:'Print / PDF',
 upload:'Upload export',choose:'Choose file',demo:'Try with sample data',dropHere:'Drop the file here',
 emptyTitle:'All improvement ideas in one place',emptyLead:'Drop the POKA export here (Form completions, template Zlepšovací nápad) as .xlsx – or the whole Idea_Management_Krupka.xlsx workbook including additional ideas and corrections.',
 privacy:'The file is processed only in your browser and is never uploaded. The app contains no company data.',

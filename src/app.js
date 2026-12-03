@@ -138,7 +138,7 @@ async function init(){
     const row=e.target.closest('tr.click[data-id]');if(row&&!e.target.closest('button,input,select,a'))openIdea(row.dataset.id);
     const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);if(e.target.closest('[data-close]'))closeDrawer()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();$('#exportMenu').hidden=true}});
-  $$('#exportMenu button').forEach(b=>b.onclick=async()=>{$('#exportMenu').hidden=true;try{if(b.dataset.act==='xlsx')exportXlsx();else if(b.dataset.act==='pptx')await exportPptx();else doPrint()}catch(e){console.error(e);toast(t('readErr'))}});
+  $$('#exportMenu button').forEach(b=>b.onclick=async()=>{$('#exportMenu').hidden=true;try{if(b.dataset.act==='wb')await exportWorkbook();else if(b.dataset.act==='xlsx')exportXlsx();else if(b.dataset.act==='pptx')await exportPptx();else doPrint()}catch(e){console.error(e);toast(t('readErr'))}});
   let dc=0;window.addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dc++;$('#dropover').hidden=false}});
   window.addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#dropover').hidden=true}});window.addEventListener('dragover',e=>e.preventDefault());
   window.addEventListener('drop',e=>{e.preventDefault();dc=0;$('#dropover').hidden=true;if(e.dataTransfer.files.length)handleFiles([...e.dataTransfer.files])});

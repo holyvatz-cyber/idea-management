@@ -34,6 +34,7 @@
         <button type="button" class="chip" id="exportBtn" aria-haspopup="true" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg><span data-i="export">Export</span></button>
         <div class="menu" id="exportMenu" hidden>
+          <button type="button" data-act="wb" data-i="exportWb">Excelový přehled Idea management (sešit s dashboardem)</button>
           <button type="button" data-act="xlsx" data-i="exportXlsx">Excel s daty a přehledy</button>
           <button type="button" data-act="pptx" data-i="exportPptx">Prezentace pro management (PPTX)</button>
           <button type="button" data-act="print" data-i="exportPrint">Tisk / PDF</button>
@@ -101,6 +102,8 @@
 <script>{{CHART}}</script>
 <script>{{XLSX}}</script>
 <script>{{PPTX}}</script>
+<script>{{FFLATE}}</script>
+<script>window.WBTPL='{{WBTPL}}';window.WBMETA={{WBMETA}};</script>
 <script>
 {{APP}}
 </script>
