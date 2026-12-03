@@ -15,7 +15,7 @@ function exportXlsx(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,s
   const s2=XLSX.utils.aoa_to_sheet([[t('hId'),t('hTitle'),t('hSub'),t('hArea'),t('hDate'),t('hAge'),t('hPhase'),t('hRealizer'),t('hStep')],...open.map(i=>[i.id,i.title,i.who,aL(i.area),iso(i.date),i.age,phL(i.phase),i.realizer||t('noReal'),stepOf(i)])]);
   s2['!cols']=[{wch:10},{wch:50},{wch:24},{wch:20},{wch:12},{wch:10},{wch:26},{wch:22},{wch:60}];XLSX.utils.book_append_sheet(wb,s2,t('xlsAction'));
   const P=people(sel,all);const s3=XLSX.utils.aoa_to_sheet([[t('hRank'),t('hWho'),`${t('hRewCum')} (${cu})`,`${t('hAvgIdea')} (${cu})`,t('hIdeas'),t('hTeam'),t('hAppr'),t('hReal'),t('hFirst'),t('hLast'),t('hLevel'),t('hMainArea'),t('hAllTime')],
-    ...P.map(p=>[p.rank,p.who,money(p.rew),money(p.avg),p.n,p.team,p.appr,p.real,iso(p.first),iso(p.last),t('lvl')[level(p.n)],aL(p.area),p.total])]);
+    ...P.map(p=>[p.rank,p.who,money(p.rew),money(p.avg),p.n,p.team,p.appr,p.real,iso(p.first),iso(p.last),t('lvl')[level(p.rew)],aL(p.area),p.total])]);
   s3['!cols']=[{wch:5},{wch:26},{wch:14},{wch:12},{wch:8},{wch:8},{wch:10},{wch:12},{wch:12},{wch:12},{wch:14},{wch:22},{wch:12}];XLSX.utils.book_append_sheet(wb,s3,t('xlsPeople'));
   XLSX.writeFile(wb,`Idea_management_${st.S.plant}_${iso(st.data.rep)}.xlsx`);
 }

@@ -237,7 +237,9 @@ function people(sel,all){
   let rank=0,prev=null; out.forEach((p,i)=>{const k=p.rew+'|'+p.n;if(k!==prev){rank=i+1;prev=k}p.rank=rank;p.avg=p.n?p.rew/p.n:0});
   return out;
 }
-const level=n=>n>=6?'p':n>=4?'g':n>=2?'s':'b';
+// úroveň zlepšovatele podle kumulované odměny (Kč) – drží stejné pořadí jako žebříček
+const LVL_T={p:25000,g:10000,s:4000};
+const level=rew=>rew>=LVL_T.p?'p':rew>=LVL_T.g?'g':rew>=LVL_T.s?'s':rew>0?'b':'n';
 function realizers(sel){
   const m=new Map();
   for(const i of sel){ if(!i.realizer)continue; for(const r of String(i.realizer).split(',').map(s=>s.trim()).filter(Boolean)){

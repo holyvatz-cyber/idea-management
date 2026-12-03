@@ -168,12 +168,12 @@ function vAn(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,st.data.
 function vPe(){const sel=selIdeas(),all=st.data.ideas;let P=people(sel,all);const q=strip(st.peQ);if(q)P=P.filter(p=>strip(p.who).includes(q));
   const pod=people(sel,all).slice(0,3).map((p,i)=>`<div class="pod"><div class="medal m${i+1}">${p.rank}</div><div><b>${esc(p.who)}</b><small><b style="display:inline;font-size:15px;color:var(--kd)">${fM(p.rew)}</b> · ${esc(t('ideasN')(p.n))}</small></div></div>`).join('');
   const mx=Math.max(1,...P.map(p=>p.rew));
-  const rows=P.map(p=>tr([Cc(`<b>${p.rank}</b>`),`<b>${esc(p.who)}</b>`,R(`<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><b>${fM(p.rew)}</b><div class="bar" style="width:70px"><i style="width:${Math.round(p.rew/mx*100)}%"></i></div></div>`),R(p.rew?fM(p.avg):'–'),R(fN(p.n)),R(fN(p.team)),R(fN(p.appr)),R(fN(p.real)),fD(p.first),fD(p.last),`<span class="lvl lvl-${level(p.n)}">${esc(t('lvl')[level(p.n)])}</span>`,esc(aL(p.area)),R(fN(p.total))]));
+  const rows=P.map(p=>tr([Cc(`<b>${p.rank}</b>`),`<b>${esc(p.who)}</b>`,R(`<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><b>${fM(p.rew)}</b><div class="bar" style="width:70px"><i style="width:${Math.round(p.rew/mx*100)}%"></i></div></div>`),R(p.rew?fM(p.avg):'–'),R(fN(p.n)),R(fN(p.team)),R(fN(p.appr)),R(fN(p.real)),fD(p.first),fD(p.last),`<span class="lvl lvl-${level(p.rew)}">${esc(t('lvl')[level(p.rew)])}</span>`,esc(aL(p.area)),R(fN(p.total))]));
   $('#v-pe').innerHTML=`<div class="vhead"><div><h2>${esc(t('peTitle'))}</h2><p class="sub">${esc(t('peSub'))} · ${esc(scopeTxt())}</p></div></div>
    <div class="podium">${pod}</div>
    <div class="toolbar"><input class="search" id="peQ" type="search" placeholder="${esc(t('search'))}" value="${esc(st.peQ)}" aria-label="${esc(t('search'))}"></div>
    ${table([[t('hRank'),'c'],t('hWho'),[t('hRewCum'),'r'],[t('hAvgIdea'),'r'],[t('hIdeas'),'r'],[t('hTeam'),'r'],[t('hAppr'),'r'],[t('hReal'),'r'],t('hFirst'),t('hLast'),t('hLevel'),t('hMainArea'),[t('hAllTime'),'r']],rows)}
-   <p class="hint">${esc(t('lvlNote'))}</p>`;
+   <p class="hint">${esc(t('lvlNote')(fM))}</p>`;
   $('#peQ').oninput=e=>{st.peQ=e.target.value;const pos=e.target.selectionStart;vPe();const n=$('#peQ');n.focus();n.setSelectionRange(pos,pos)};
 }
 
