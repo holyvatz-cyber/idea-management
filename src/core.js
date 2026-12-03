@@ -233,7 +233,7 @@ function people(sel,all){
     out.push({who,n:a.length,team:cnt(a,i=>i.nAuth>1),appr:cnt(a,isAppr),real:cnt(a,i=>i.phase==='done'),rew:sumN(a,i=>i.rew),
       first:Math.min(...a.map(i=>i.date)),last:Math.max(...a.map(i=>i.date)),area:best,total:cnt(all,i=>i.who===who)}); }
   // pořadí podle kumulované odměny (výše odměn = kvalita nápadů), při shodě podle počtu nápadů
-  out.sort((a,b)=>b.rew-a.rew||b.n-a.n||a.who.localeCompare(b.who,'cs'));
+  out.sort((a,b)=>b.rew-a.rew||b.n-a.n||a.first-b.first||a.who.localeCompare(b.who,'cs')); // při shodě rozhoduje dřívější první nápad (stejně v excelovém přehledu)
   let rank=0,prev=null; out.forEach((p,i)=>{const k=p.rew+'|'+p.n;if(k!==prev){rank=i+1;prev=k}p.rank=rank;p.avg=p.n?p.rew/p.n:0});
   return out;
 }
