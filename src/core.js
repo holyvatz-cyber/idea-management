@@ -4,7 +4,7 @@
    Logika odpovídá sešitu Idea_Management_Krupka.xlsx.
    ========================================================= */
 const PHASES=['done','appr','wait','draft','rej'];
-const PHASE_CZ={done:'Zrealizováno',appr:'Schváleno – v realizaci',wait:'Čeká na hodnocení',draft:'Koncept v POKA',rej:'Zamítnuto'};
+const PHASE_CZ={done:'Zrealizováno',appr:'Schváleno – v realizaci',wait:'Čeká na hodnocení',draft:'Koncept v POKA',rej:'Zamítnuto',excl:'Vyřadit z přehledu'};
 const FOCUS=['bozp','quality','energy','muda','scrap','other'];
 const FOCUS_KEY={bozp:['zdrav','healthy','safe'],quality:['kvalit','quality'],energy:['energ'],muda:['muda','young'],scrap:['scrap'],other:['jine','other']};
 /* ---------- sjednocení hodnot (export POKA může být česky, anglicky i smíšeně) ---------- */
@@ -103,11 +103,11 @@ function buildNamer(authors,nameMap){
 /* ---------- build idea records ---------- */
 const PH_FROM_TEXT=t=>{const s=strip(t);if(!s)return null;
   if(s.startsWith('zrealiz')||s.startsWith('implemented'))return 'done';if(s.startsWith('schval')||s.startsWith('approved'))return 'appr';
-  if(s.startsWith('ceka')||s.startsWith('awaiting'))return 'wait';if(s.startsWith('koncept')||s.startsWith('draft'))return 'draft';if(s.startsWith('zamit')||s.startsWith('rejected'))return 'rej';return null};
+  if(s.startsWith('ceka')||s.startsWith('awaiting'))return 'wait';if(s.startsWith('koncept')||s.startsWith('draft'))return 'draft';if(s.startsWith('zamit')||s.startsWith('rejected'))return 'rej';if(s.startsWith('vyrad')||s.startsWith('exclud'))return 'excl';return null};
 
 function buildIdeas(exp,S){
   // exp: {rows:[[...]], hdr:[...]} ; S: settings
-  const ideas=[], issues={newNames:new Set(), skippedPlant:0, dup:0};
+  const ideas=[], issues={newNames:new Set(), skippedPlant:0, dup:0, excluded:[]};
   const col=exp?mapCols(exp.hdr):null;
   const authors=[]; if(exp&&col.author>=0) for(const r of exp.rows) authors.push(r[col.author]);
   for(const m of S.manual||[]) if(m.names) authors.push(String(m.names).split(/[,&]/)[0]);
@@ -153,6 +153,7 @@ function buildIdeas(exp,S){
     let realizer=null; if(resp&&!REJW.includes(rs)&&!DONEW.includes(rs)){const n2=namer(resp);realizer=n2.known?n2.name:resp;}
     const ttz=normTtz(o.ttz), done=normYes(o.done), ddate=dayOf(o.ddate);
     let phase=PH_FROM_TEXT(k.phase);
+    if(phase==='excl'){issues.excluded.push({id,title:clean(o.title)||clean(o.title2)||''});continue}
     if(!phase){
       if(isDraftStatus(o.status)) phase='draft';
       else if(ttz==='zamitnuto'||REJW.includes(rs)) phase='rej';

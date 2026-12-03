@@ -349,7 +349,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
    Logika odpovídá sešitu Idea_Management_Krupka.xlsx.
    ========================================================= */
 const PHASES=['done','appr','wait','draft','rej'];
-const PHASE_CZ={done:'Zrealizováno',appr:'Schváleno – v realizaci',wait:'Čeká na hodnocení',draft:'Koncept v POKA',rej:'Zamítnuto'};
+const PHASE_CZ={done:'Zrealizováno',appr:'Schváleno – v realizaci',wait:'Čeká na hodnocení',draft:'Koncept v POKA',rej:'Zamítnuto',excl:'Vyřadit z přehledu'};
 const FOCUS=['bozp','quality','energy','muda','scrap','other'];
 const FOCUS_KEY={bozp:['zdrav','healthy','safe'],quality:['kvalit','quality'],energy:['energ'],muda:['muda','young'],scrap:['scrap'],other:['jine','other']};
 /* ---------- sjednocení hodnot (export POKA může být česky, anglicky i smíšeně) ---------- */
@@ -448,11 +448,11 @@ function buildNamer(authors,nameMap){
 /* ---------- build idea records ---------- */
 const PH_FROM_TEXT=t=>{const s=strip(t);if(!s)return null;
   if(s.startsWith('zrealiz')||s.startsWith('implemented'))return 'done';if(s.startsWith('schval')||s.startsWith('approved'))return 'appr';
-  if(s.startsWith('ceka')||s.startsWith('awaiting'))return 'wait';if(s.startsWith('koncept')||s.startsWith('draft'))return 'draft';if(s.startsWith('zamit')||s.startsWith('rejected'))return 'rej';return null};
+  if(s.startsWith('ceka')||s.startsWith('awaiting'))return 'wait';if(s.startsWith('koncept')||s.startsWith('draft'))return 'draft';if(s.startsWith('zamit')||s.startsWith('rejected'))return 'rej';if(s.startsWith('vyrad')||s.startsWith('exclud'))return 'excl';return null};
 
 function buildIdeas(exp,S){
   // exp: {rows:[[...]], hdr:[...]} ; S: settings
-  const ideas=[], issues={newNames:new Set(), skippedPlant:0, dup:0};
+  const ideas=[], issues={newNames:new Set(), skippedPlant:0, dup:0, excluded:[]};
   const col=exp?mapCols(exp.hdr):null;
   const authors=[]; if(exp&&col.author>=0) for(const r of exp.rows) authors.push(r[col.author]);
   for(const m of S.manual||[]) if(m.names) authors.push(String(m.names).split(/[,&]/)[0]);
@@ -498,6 +498,7 @@ function buildIdeas(exp,S){
     let realizer=null; if(resp&&!REJW.includes(rs)&&!DONEW.includes(rs)){const n2=namer(resp);realizer=n2.known?n2.name:resp;}
     const ttz=normTtz(o.ttz), done=normYes(o.done), ddate=dayOf(o.ddate);
     let phase=PH_FROM_TEXT(k.phase);
+    if(phase==='excl'){issues.excluded.push({id,title:clean(o.title)||clean(o.title2)||''});continue}
     if(!phase){
       if(isDraftStatus(o.status)) phase='draft';
       else if(ttz==='zamitnuto'||REJW.includes(rs)) phase='rej';
@@ -623,7 +624,7 @@ demoBanner:'<b>Ukázková data.</b> Jména a nápady jsou smyšlené. Pro vlastn
 newNames:n=>`<b>${n} ${n===1?'nové jméno':n<5?'nová jména':'nových jmen'}</b> ${n>1&&n<5?'nejsou':'není'} v převodní tabulce – zkontrolujte je v Nastavení.`,goSettings:'Otevřít nastavení',
 loaded:(f,n)=>`Načteno: ${f} · ${n} nápadů`,wbLoaded:(n,m,k)=>`Načten sešit: ${n} nápadů z exportu, ${m} doplňkových, ${k} korekcí`,settingsLoaded:'Nastavení načteno',
 noExport:'V souboru jsem nenašel export POKA (sloupec „Completion ID“).',readErr:'Soubor se nepodařilo přečíst.',saved:'Uloženo',
-phSplit:'Rozpad podle stavu (součet = celkem)',ph:{done:'Zrealizováno',appr:'Schváleno – v realizaci',wait:'Čeká na hodnocení',draft:'Koncept v POKA',rej:'Zamítnuto'},
+phSplit:'Rozpad podle stavu (součet = celkem)',ph:{done:'Zrealizováno',appr:'Schváleno – v realizaci',wait:'Čeká na hodnocení',draft:'Koncept v POKA',rej:'Zamítnuto',excl:'Vyřazeno z přehledu'},
 fo:{bozp:'Zdravá a bezpečná práce (BOZP)',quality:'Kvalita a reklamace',energy:'Energie a účinnost',muda:'MUDA (plýtvání)',scrap:'Scrap',other:'Jiné'},
 foShort:{bozp:'BOZP',quality:'Kvalita',energy:'Energie',muda:'MUDA',scrap:'Scrap',other:'Jiné'},
 wd:['Po','Út','St','Čt','Pá','So','Ne'],wdl:['Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota','Neděle'],bands:['06–14','14–22','22–06'],
@@ -742,7 +743,7 @@ demoBanner:'<b>Sample data.</b> Names and ideas are fictional. Upload a POKA exp
 newNames:n=>`<b>${n} new ${n===1?'name':'names'}</b> not in the name table – check them in Settings.`,goSettings:'Open settings',
 loaded:(f,n)=>`Loaded: ${f} · ${n} ideas`,wbLoaded:(n,m,k)=>`Workbook loaded: ${n} ideas from export, ${m} additional, ${k} corrections`,settingsLoaded:'Settings loaded',
 noExport:'No POKA export found in the file (column “Completion ID”).',readErr:'The file could not be read.',saved:'Saved',
-phSplit:'Breakdown by status (sums to total)',ph:{done:'Implemented',appr:'Approved – in implementation',wait:'Awaiting evaluation',draft:'Draft in POKA',rej:'Rejected'},
+phSplit:'Breakdown by status (sums to total)',ph:{done:'Implemented',appr:'Approved – in implementation',wait:'Awaiting evaluation',draft:'Draft in POKA',rej:'Rejected',excl:'Excluded from overview'},
 fo:{bozp:'Healthy and safe work (H&S)',quality:'Quality and complaints',energy:'Energy and efficiency',muda:'MUDA (waste)',scrap:'Scrap',other:'Other'},
 foShort:{bozp:'H&S',quality:'Quality',energy:'Energy',muda:'MUDA',scrap:'Scrap',other:'Other'},
 wd:['Mo','Tu','We','Th','Fr','Sa','Su'],wdl:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],bands:['06–14','14–22','22–06'],
@@ -1134,7 +1135,7 @@ function openIdea(id){const i=st.data.ideas.find(x=>String(x.id)===String(id));i
    ${dl(t('dPhoto'),i.photo?t('yes'):t('no'))}${dl(t('dNote'),esc(i.note))}</dl>
    ${[['dCo','co'],['dProc','proc'],['dJak','jak']].map(([l,f])=>i[f]?`<div class="txtblk"><b>${esc(t(l))}</b>${esc(i[f])}</div>`:'').join('')}
    <div class="panel" style="margin-top:16px;background:var(--surface2)"><h3>${esc(t('korT'))}</h3><p class="hint">${esc(t('korH'))}</p>
-    <div class="form"><label class="fld">${esc(t('korPhase'))}<select id="kPh"><option value="">${esc(t('keep'))}</option>${PHASES.map(p=>`<option value="${PHASE_CZ[p]}" ${PH_FROM_TEXT(k.phase)===p?'selected':''}>${esc(phL(p))}</option>`).join('')}</select></label>
+    <div class="form"><label class="fld">${esc(t('korPhase'))}<select id="kPh"><option value="">${esc(t('keep'))}</option>${[...PHASES,'excl'].map(p=>`<option value="${PHASE_CZ[p]}" ${PH_FROM_TEXT(k.phase)===p?'selected':''}>${esc(phL(p))}</option>`).join('')}</select></label>
      <label class="fld">${esc(t('korArea'))}<select id="kAr"><option value="">${esc(t('keep'))}</option>${areas.map(a=>`<option value="${esc(a)}" ${k.area===a?'selected':''}>${esc(aL(a))}</option>`).join('')}</select></label>
      <label class="fld">${esc(t('korRew'))}<input id="kRw" type="number" value="${k.rew1??''}"></label><label class="fld">${esc(t('korSav'))}<input id="kSv" type="number" value="${k.sav??''}"></label></div>
     <label class="fld" style="margin-top:10px">${esc(t('korNote'))}<input id="kNt" value="${esc(k.note||'')}"></label>
@@ -1149,7 +1150,7 @@ function closeDrawer(){$('#drawer').hidden=true}
 /* ---------- settings ---------- */
 function vSt(){const S=st.S,D=st.data;const nn=[...D.issues.newNames].sort((a,b)=>a.localeCompare(b,'cs'));
   const fld=(l,inner,h)=>`<label class="fld">${esc(l)}${inner}${h?`<small>${esc(h)}</small>`:''}</label>`;
-  const ideaT=id=>{const x=D.ideas.find(i=>String(i.id)===String(id));return x?x.title:''};
+  const ideaT=id=>{const x=D.ideas.find(i=>String(i.id)===String(id))||(D.issues&&D.issues.excluded||[]).find(i=>String(i.id)===String(id));return x?x.title:''};
   const korRows=(S.kor||[]).map((k,ix)=>tr([esc(k.id),esc(ideaT(k.id)),esc(k.phase?phL(PH_FROM_TEXT(k.phase)):''),esc(k.area?aL(k.area):''),R(k.rew1!==''&&k.rew1!==undefined&&k.rew1!==null?fN(+k.rew1):''),R(k.sav!==''&&k.sav!==undefined&&k.sav!==null?fN(+k.sav):''),esc(k.note||''),
     `<button type="button" class="chip" data-open="${esc(k.id)}">${esc(t('edit'))}</button> <button type="button" class="chip danger" data-delkor="${ix}">${esc(t('del'))}</button>`]));
   const manRows=(S.manual||[]).map((m,ix)=>tr([esc(m.id),esc(m.date||''),esc(m.title||''),esc(m.names||''),esc(m.area?aL(m.area):''),R(m.rew1?fN(+m.rew1):''),esc(m.zdroj||''),

@@ -282,7 +282,7 @@ function openIdea(id){const i=st.data.ideas.find(x=>String(x.id)===String(id));i
    ${dl(t('dPhoto'),i.photo?t('yes'):t('no'))}${dl(t('dNote'),esc(i.note))}</dl>
    ${[['dCo','co'],['dProc','proc'],['dJak','jak']].map(([l,f])=>i[f]?`<div class="txtblk"><b>${esc(t(l))}</b>${esc(i[f])}</div>`:'').join('')}
    <div class="panel" style="margin-top:16px;background:var(--surface2)"><h3>${esc(t('korT'))}</h3><p class="hint">${esc(t('korH'))}</p>
-    <div class="form"><label class="fld">${esc(t('korPhase'))}<select id="kPh"><option value="">${esc(t('keep'))}</option>${PHASES.map(p=>`<option value="${PHASE_CZ[p]}" ${PH_FROM_TEXT(k.phase)===p?'selected':''}>${esc(phL(p))}</option>`).join('')}</select></label>
+    <div class="form"><label class="fld">${esc(t('korPhase'))}<select id="kPh"><option value="">${esc(t('keep'))}</option>${[...PHASES,'excl'].map(p=>`<option value="${PHASE_CZ[p]}" ${PH_FROM_TEXT(k.phase)===p?'selected':''}>${esc(phL(p))}</option>`).join('')}</select></label>
      <label class="fld">${esc(t('korArea'))}<select id="kAr"><option value="">${esc(t('keep'))}</option>${areas.map(a=>`<option value="${esc(a)}" ${k.area===a?'selected':''}>${esc(aL(a))}</option>`).join('')}</select></label>
      <label class="fld">${esc(t('korRew'))}<input id="kRw" type="number" value="${k.rew1??''}"></label><label class="fld">${esc(t('korSav'))}<input id="kSv" type="number" value="${k.sav??''}"></label></div>
     <label class="fld" style="margin-top:10px">${esc(t('korNote'))}<input id="kNt" value="${esc(k.note||'')}"></label>
@@ -297,7 +297,7 @@ function closeDrawer(){$('#drawer').hidden=true}
 /* ---------- settings ---------- */
 function vSt(){const S=st.S,D=st.data;const nn=[...D.issues.newNames].sort((a,b)=>a.localeCompare(b,'cs'));
   const fld=(l,inner,h)=>`<label class="fld">${esc(l)}${inner}${h?`<small>${esc(h)}</small>`:''}</label>`;
-  const ideaT=id=>{const x=D.ideas.find(i=>String(i.id)===String(id));return x?x.title:''};
+  const ideaT=id=>{const x=D.ideas.find(i=>String(i.id)===String(id))||(D.issues&&D.issues.excluded||[]).find(i=>String(i.id)===String(id));return x?x.title:''};
   const korRows=(S.kor||[]).map((k,ix)=>tr([esc(k.id),esc(ideaT(k.id)),esc(k.phase?phL(PH_FROM_TEXT(k.phase)):''),esc(k.area?aL(k.area):''),R(k.rew1!==''&&k.rew1!==undefined&&k.rew1!==null?fN(+k.rew1):''),R(k.sav!==''&&k.sav!==undefined&&k.sav!==null?fN(+k.sav):''),esc(k.note||''),
     `<button type="button" class="chip" data-open="${esc(k.id)}">${esc(t('edit'))}</button> <button type="button" class="chip danger" data-delkor="${ix}">${esc(t('del'))}</button>`]));
   const manRows=(S.manual||[]).map((m,ix)=>tr([esc(m.id),esc(m.date||''),esc(m.title||''),esc(m.names||''),esc(m.area?aL(m.area):''),R(m.rew1?fN(+m.rew1):''),esc(m.zdroj||''),
