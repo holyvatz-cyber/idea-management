@@ -220,8 +220,9 @@ function people(sel,all){
   for(const [who,a] of m){ const ar=groupBy(a,i=>i.area); let best=null,bn=0; for(const [k,v] of ar) if(v.length>bn){bn=v.length;best=k}
     out.push({who,n:a.length,team:cnt(a,i=>i.nAuth>1),appr:cnt(a,isAppr),real:cnt(a,i=>i.phase==='done'),rew:sumN(a,i=>i.rew),
       first:Math.min(...a.map(i=>i.date)),last:Math.max(...a.map(i=>i.date)),area:best,total:cnt(all,i=>i.who===who)}); }
-  out.sort((a,b)=>b.n-a.n||b.rew-a.rew||a.who.localeCompare(b.who,'cs'));
-  let rank=0,prev=null; out.forEach((p,i)=>{if(p.n!==prev){rank=i+1;prev=p.n}p.rank=rank});
+  // pořadí podle kumulované odměny (výše odměn = kvalita nápadů), při shodě podle počtu nápadů
+  out.sort((a,b)=>b.rew-a.rew||b.n-a.n||a.who.localeCompare(b.who,'cs'));
+  let rank=0,prev=null; out.forEach((p,i)=>{const k=p.rew+'|'+p.n;if(k!==prev){rank=i+1;prev=k}p.rank=rank;p.avg=p.n?p.rew/p.n:0});
   return out;
 }
 const level=n=>n>=6?'p':n>=4?'g':n>=2?'s':'b';

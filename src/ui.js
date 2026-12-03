@@ -80,7 +80,7 @@ function cfgArea(sel){const r=areaRows(sel).filter(x=>x.n);return hbar(r.map(x=>
 function cfgRate(sel){const v=FOCUS.map(f=>{const a=sel.filter(i=>i.focus[f]);return div(cnt(a,i=>i.phase==='done'),cnt(a,isAppr))});
   return {type:'bar',data:{labels:FOCUS.map(f=>t('foShort')[f]),datasets:[{data:v,backgroundColor:[C.or,C.c60,C.c60,C.c60,C.c60,blk()?'#46607A':C.gr],borderRadius:5}]},
     options:{plugins:{legend:{display:false},vl:{on:true,fmt:fP}},scales:{y:{display:false,max:Math.max(.2,...v)*1.25,beginAtZero:true},x:{grid:{display:false}}}}}}
-function cfgTop(P){const p=P.slice(0,10);return hbar(p.map(x=>x.who),p.map(x=>x.n),BL())}
+function cfgTop(P){const p=P.filter(x=>x.rew>0).slice(0,10);return hbar(p.map(x=>x.who),p.map(x=>st.lang==='en'?x.rew/fx():x.rew),BL(),v=>fN(v)+'\u00a0'+cur())}
 function cfgReal(sel){const r=realizers(sel).slice(0,8);return {type:'bar',data:{labels:r.map(x=>x.who),datasets:[{label:t('lgDone'),data:r.map(x=>x.done),backgroundColor:C.lg,stack:'a',borderRadius:4},{label:t('lgOpen'),data:r.map(x=>x.open),backgroundColor:C.ye,stack:'a',borderRadius:4}]},
   options:{indexAxis:'y',plugins:{legend:{position:'bottom',labels:{boxWidth:12}}},scales:{x:{stacked:true,display:false},y:{stacked:true,grid:{display:false},ticks:{autoSkip:false}}}}}}
 function cfgFunnel(M){return hbar(t('fun'),[M.total,M.sent,M.evald,M.appr,M.real],[BL(),'#0070B8',C.cy,C.c60,C.lg])}
@@ -164,12 +164,13 @@ function vAn(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,st.data.
 }
 
 function vPe(){const sel=selIdeas(),all=st.data.ideas;let P=people(sel,all);const q=strip(st.peQ);if(q)P=P.filter(p=>strip(p.who).includes(q));
-  const pod=people(sel,all).slice(0,3).map((p,i)=>`<div class="pod"><div class="medal m${i+1}">${p.rank}</div><div><b>${esc(p.who)}</b><small>${esc(t('ideasN')(p.n))} · ${fM(p.rew)}</small></div></div>`).join('');
-  const rows=P.map(p=>tr([Cc(`<b>${p.rank}</b>`),`<b>${esc(p.who)}</b>`,R(fN(p.n)),R(fN(p.team)),R(fN(p.appr)),R(fN(p.real)),R(fM(p.rew)),fD(p.first),fD(p.last),`<span class="lvl lvl-${level(p.n)}">${esc(t('lvl')[level(p.n)])}</span>`,esc(aL(p.area)),R(fN(p.total))]));
+  const pod=people(sel,all).slice(0,3).map((p,i)=>`<div class="pod"><div class="medal m${i+1}">${p.rank}</div><div><b>${esc(p.who)}</b><small><b style="display:inline;font-size:15px;color:var(--kd)">${fM(p.rew)}</b> · ${esc(t('ideasN')(p.n))}</small></div></div>`).join('');
+  const mx=Math.max(1,...P.map(p=>p.rew));
+  const rows=P.map(p=>tr([Cc(`<b>${p.rank}</b>`),`<b>${esc(p.who)}</b>`,R(`<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><b>${fM(p.rew)}</b><div class="bar" style="width:70px"><i style="width:${Math.round(p.rew/mx*100)}%"></i></div></div>`),R(p.rew?fM(p.avg):'–'),R(fN(p.n)),R(fN(p.team)),R(fN(p.appr)),R(fN(p.real)),fD(p.first),fD(p.last),`<span class="lvl lvl-${level(p.n)}">${esc(t('lvl')[level(p.n)])}</span>`,esc(aL(p.area)),R(fN(p.total))]));
   $('#v-pe').innerHTML=`<div class="vhead"><div><h2>${esc(t('peTitle'))}</h2><p class="sub">${esc(t('peSub'))} · ${esc(scopeTxt())}</p></div></div>
    <div class="podium">${pod}</div>
    <div class="toolbar"><input class="search" id="peQ" type="search" placeholder="${esc(t('search'))}" value="${esc(st.peQ)}" aria-label="${esc(t('search'))}"></div>
-   ${table([[t('hRank'),'c'],t('hWho'),[t('hIdeas'),'r'],[t('hTeam'),'r'],[t('hAppr'),'r'],[t('hReal'),'r'],[t('hRew'),'r'],t('hFirst'),t('hLast'),t('hLevel'),t('hMainArea'),[t('hAllTime'),'r']],rows)}
+   ${table([[t('hRank'),'c'],t('hWho'),[t('hRewCum'),'r'],[t('hAvgIdea'),'r'],[t('hIdeas'),'r'],[t('hTeam'),'r'],[t('hAppr'),'r'],[t('hReal'),'r'],t('hFirst'),t('hLast'),t('hLevel'),t('hMainArea'),[t('hAllTime'),'r']],rows)}
    <p class="hint">${esc(t('lvlNote'))}</p>`;
   $('#peQ').oninput=e=>{st.peQ=e.target.value;const pos=e.target.selectionStart;vPe();const n=$('#peQ');n.focus();n.setSelectionRange(pos,pos)};
 }

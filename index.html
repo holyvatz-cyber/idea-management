@@ -565,8 +565,9 @@ function people(sel,all){
   for(const [who,a] of m){ const ar=groupBy(a,i=>i.area); let best=null,bn=0; for(const [k,v] of ar) if(v.length>bn){bn=v.length;best=k}
     out.push({who,n:a.length,team:cnt(a,i=>i.nAuth>1),appr:cnt(a,isAppr),real:cnt(a,i=>i.phase==='done'),rew:sumN(a,i=>i.rew),
       first:Math.min(...a.map(i=>i.date)),last:Math.max(...a.map(i=>i.date)),area:best,total:cnt(all,i=>i.who===who)}); }
-  out.sort((a,b)=>b.n-a.n||b.rew-a.rew||a.who.localeCompare(b.who,'cs'));
-  let rank=0,prev=null; out.forEach((p,i)=>{if(p.n!==prev){rank=i+1;prev=p.n}p.rank=rank});
+  // pořadí podle kumulované odměny (výše odměn = kvalita nápadů), při shodě podle počtu nápadů
+  out.sort((a,b)=>b.rew-a.rew||b.n-a.n||a.who.localeCompare(b.who,'cs'));
+  let rank=0,prev=null; out.forEach((p,i)=>{const k=p.rew+'|'+p.n;if(k!==prev){rank=i+1;prev=k}p.rank=rank;p.avg=p.n?p.rew/p.n:0});
   return out;
 }
 const level=n=>n>=6?'p':n>=4?'g':n>=2?'s':'b';
@@ -627,7 +628,7 @@ wait:n=>`+ ${n} schváleno, čeká na realizaci`,old:d=>`Ø stáří otevřenýc
 secTrend:'Vývoj v čase',secPipe:'Zpracování nápadů',secWhere:'Kde a na co se zlepšuje',secPeople:'Lidé',
 chMonthly:'Nové nápady měsíčně a kumulativně',chMonthlyH:'Vybraný rok je zvýrazněn, šedá = ostatní roky.',chYears:'Nápady a zlepšovatelé podle roku',
 chFunnel:'Od nápadu k realizaci',chPhase:'Aktuální fáze nápadů',chCat:'Kategorie podle technického týmu',chFocus:'Oblasti zaměření',chFocusH:'Předkladatel může vybrat více oblastí.',
-chArea:'Výrobní oblasti',chRate:'Míra realizace podle oblasti',chRateH:'Zrealizováno / schváleno.',chTop:'TOP 10 zlepšovatelů',chReal:'Realizátoři: hotovo vs. otevřeno',
+chArea:'Výrobní oblasti',chRate:'Míra realizace podle oblasti',chRateH:'Zrealizováno / schváleno.',chTop:'TOP 10 zlepšovatelů podle odměn',chReal:'Realizátoři: hotovo vs. otevřeno',
 findT:'Klíčová zjištění',lgSel:'Vybraný rok',lgOther:'Ostatní roky',lgCum:'Kumulativně',lgIdeas:'Nápady',lgPeople:'Zlepšovatelé',lgDone:'Zrealizováno',lgOpen:'Otevřeno',
 fun:['Založeno v POKA','Odesláno ke zpracování','Vyhodnoceno týmem','Schváleno','Zrealizováno (potvrzeno)'],
 f1:(p,r)=>`Program zapojil ${p} zaměstnanců; ${r} z nich podalo 2 a více nápadů.`,
@@ -649,9 +650,9 @@ tTheme:'Prioritní témata (posilující koeficient)',hTheme:'Prioritní téma',
 tDrivers:'Co zvyšuje šanci na schválení',driversH:'Míra schválení = schválené / (schválené + zamítnuté).',hGroup:'Skupina',dr:['S fotkou / videem','Bez fotky','Týmový nápad (2+ autoři)','Jednotlivec'],
 tReal:'Realizátoři – vytížení',hRealizer:'Realizátor',hAssigned:'Přiděleno',hOpen:'Otevřeno',hDoneRate:'Míra dokončení',noRealizer:n=>`Schválené nápady bez realizátora: ${n}`,
 tKpi:'Klíčové ukazatele',
-peTitle:'Zlepšovatelé – žebříček',peSub:'Hlavní předkladatelé (týmové nápady připsány prvnímu jmenovanému). Pořadí podle počtu nápadů ve výběru.',
-hRank:'#',hWho:'Zlepšovatel',hTeam:'Týmové',hFirst:'První nápad',hLast:'Poslední nápad',hLevel:'Úroveň',hMainArea:'Nejčastější oblast',hAllTime:'Celkem za celé období',
-lvl:{p:'★★★ Platinový',g:'★★ Zlatý',s:'★ Stříbrný',b:'Bronzový'},lvlNote:'Úrovně: Platinový ≥ 6 nápadů · Zlatý 4–5 · Stříbrný 2–3 · Bronzový 1 (ve výběru). Lze využít pro Olympiádu zlepšovacích nápadů.',
+peTitle:'Zlepšovatelé – žebříček',peSub:'Pořadí podle celkové získané odměny ve výběru – výše odměny odráží kvalitu nápadů. Při shodě rozhoduje počet nápadů. Týmové nápady jsou připsány prvnímu jmenovanému.',hRewCum:'Odměny celkem',hAvgIdea:'Ø na nápad',
+hRank:'#',hWho:'Zlepšovatel',hTeam:'Týmové',hFirst:'První nápad',hLast:'Poslední nápad',hLevel:'Aktivita',hMainArea:'Nejčastější oblast',hAllTime:'Celkem za celé období',
+lvl:{p:'★★★ Platinový',g:'★★ Zlatý',s:'★ Stříbrný',b:'Bronzový'},lvlNote:'Pořadí = kvalita (celková odměna). Aktivita = počet nápadů ve výběru: Platinový ≥ 6 · Zlatý 4–5 · Stříbrný 2–3 · Bronzový 1. Obojí lze využít pro Olympiádu zlepšovacích nápadů.',
 search:'Hledat…',ideasN:n=>`${n} ${n===1?'nápad':n<5&&n>0?'nápady':'nápadů'}`,
 acTitle:'Akční seznam – otevřené nápady',acSub:'Všechny otevřené nápady bez ohledu na výběr roku, seřazené podle stáří. Podklad pro CI Steering Committee a technický tým.',
 hId:'ID',hTitle:'Název nápadu',hSub:'Předkladatel',hDate:'Podáno',hAge:'Stáří (dny)',hPhase:'Fáze',hStep:'Doporučený další krok',onlyOld:'Jen starší než 90 dní',allAreas:'Všechny oblasti',allReal:'Všichni realizátoři',
@@ -746,7 +747,7 @@ wait:n=>`+ ${n} approved, awaiting implementation`,old:d=>`avg age of open ideas
 secTrend:'Trend over time',secPipe:'Idea processing',secWhere:'Where and what we improve',secPeople:'People',
 chMonthly:'New ideas per month and cumulative',chMonthlyH:'Selected year highlighted, grey = other years.',chYears:'Ideas and contributors by year',
 chFunnel:'From idea to implementation',chPhase:'Current idea status',chCat:'Category by technical team',chFocus:'Focus areas',chFocusH:'Submitters can choose more than one area.',
-chArea:'Production areas',chRate:'Implementation rate by area',chRateH:'Implemented / approved.',chTop:'TOP 10 contributors',chReal:'Implementers: done vs. open',
+chArea:'Production areas',chRate:'Implementation rate by area',chRateH:'Implemented / approved.',chTop:'TOP 10 contributors by rewards',chReal:'Implementers: done vs. open',
 findT:'Key findings',lgSel:'Selected year',lgOther:'Other years',lgCum:'Cumulative',lgIdeas:'Ideas',lgPeople:'Contributors',lgDone:'Done',lgOpen:'Open',
 fun:['Created in POKA','Submitted for processing','Evaluated by team','Approved','Implemented (confirmed)'],
 f1:(p,r)=>`The programme involved ${p} employees; ${r} of them submitted 2 or more ideas.`,
@@ -768,9 +769,9 @@ tTheme:'Priority themes (boosting coefficient)',hTheme:'Priority theme',hCoef:'A
 tDrivers:'What raises the chance of approval',driversH:'Approval rate = approved / (approved + rejected).',hGroup:'Group',dr:['With photo / video','Without photo','Team idea (2+ authors)','Individual'],
 tReal:'Implementers – workload',hRealizer:'Implementer',hAssigned:'Assigned',hOpen:'Open',hDoneRate:'Completion rate',noRealizer:n=>`Approved ideas without implementer: ${n}`,
 tKpi:'Key indicators',
-peTitle:'Contributors – leaderboard',peSub:'Main submitters (team ideas credited to the first named). Ranked by ideas in the selection.',
-hRank:'#',hWho:'Contributor',hTeam:'Team',hFirst:'First idea',hLast:'Last idea',hLevel:'Level',hMainArea:'Most frequent area',hAllTime:'Total, whole period',
-lvl:{p:'★★★ Platinum',g:'★★ Gold',s:'★ Silver',b:'Bronze'},lvlNote:'Levels: Platinum ≥ 6 ideas · Gold 4–5 · Silver 2–3 · Bronze 1 (in selection). Can be used for the Improvement Olympics.',
+peTitle:'Contributors – leaderboard',peSub:'Ranked by total rewards in the selection – the reward level reflects idea quality. Ties are decided by the number of ideas. Team ideas are credited to the first named.',hRewCum:'Total rewards',hAvgIdea:'Avg per idea',
+hRank:'#',hWho:'Contributor',hTeam:'Team',hFirst:'First idea',hLast:'Last idea',hLevel:'Activity',hMainArea:'Most frequent area',hAllTime:'Total, whole period',
+lvl:{p:'★★★ Platinum',g:'★★ Gold',s:'★ Silver',b:'Bronze'},lvlNote:'Rank = quality (total rewards). Activity = number of ideas in the selection: Platinum ≥ 6 · Gold 4–5 · Silver 2–3 · Bronze 1. Both can be used for the Improvement Olympics.',
 search:'Search…',ideasN:n=>`${n} ${n===1?'idea':'ideas'}`,
 acTitle:'Action list – open ideas',acSub:'All open ideas regardless of year selection, sorted by age. Input for the CI Steering Committee and the technical team.',
 hId:'ID',hTitle:'Idea title',hSub:'Submitter',hDate:'Submitted',hAge:'Age (days)',hPhase:'Status',hStep:'Recommended next step',onlyOld:'Only older than 90 days',allAreas:'All areas',allReal:'All implementers',
@@ -920,7 +921,7 @@ function cfgArea(sel){const r=areaRows(sel).filter(x=>x.n);return hbar(r.map(x=>
 function cfgRate(sel){const v=FOCUS.map(f=>{const a=sel.filter(i=>i.focus[f]);return div(cnt(a,i=>i.phase==='done'),cnt(a,isAppr))});
   return {type:'bar',data:{labels:FOCUS.map(f=>t('foShort')[f]),datasets:[{data:v,backgroundColor:[C.or,C.c60,C.c60,C.c60,C.c60,blk()?'#46607A':C.gr],borderRadius:5}]},
     options:{plugins:{legend:{display:false},vl:{on:true,fmt:fP}},scales:{y:{display:false,max:Math.max(.2,...v)*1.25,beginAtZero:true},x:{grid:{display:false}}}}}}
-function cfgTop(P){const p=P.slice(0,10);return hbar(p.map(x=>x.who),p.map(x=>x.n),BL())}
+function cfgTop(P){const p=P.filter(x=>x.rew>0).slice(0,10);return hbar(p.map(x=>x.who),p.map(x=>st.lang==='en'?x.rew/fx():x.rew),BL(),v=>fN(v)+'\u00a0'+cur())}
 function cfgReal(sel){const r=realizers(sel).slice(0,8);return {type:'bar',data:{labels:r.map(x=>x.who),datasets:[{label:t('lgDone'),data:r.map(x=>x.done),backgroundColor:C.lg,stack:'a',borderRadius:4},{label:t('lgOpen'),data:r.map(x=>x.open),backgroundColor:C.ye,stack:'a',borderRadius:4}]},
   options:{indexAxis:'y',plugins:{legend:{position:'bottom',labels:{boxWidth:12}}},scales:{x:{stacked:true,display:false},y:{stacked:true,grid:{display:false},ticks:{autoSkip:false}}}}}}
 function cfgFunnel(M){return hbar(t('fun'),[M.total,M.sent,M.evald,M.appr,M.real],[BL(),'#0070B8',C.cy,C.c60,C.lg])}
@@ -1004,12 +1005,13 @@ function vAn(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,st.data.
 }
 
 function vPe(){const sel=selIdeas(),all=st.data.ideas;let P=people(sel,all);const q=strip(st.peQ);if(q)P=P.filter(p=>strip(p.who).includes(q));
-  const pod=people(sel,all).slice(0,3).map((p,i)=>`<div class="pod"><div class="medal m${i+1}">${p.rank}</div><div><b>${esc(p.who)}</b><small>${esc(t('ideasN')(p.n))} · ${fM(p.rew)}</small></div></div>`).join('');
-  const rows=P.map(p=>tr([Cc(`<b>${p.rank}</b>`),`<b>${esc(p.who)}</b>`,R(fN(p.n)),R(fN(p.team)),R(fN(p.appr)),R(fN(p.real)),R(fM(p.rew)),fD(p.first),fD(p.last),`<span class="lvl lvl-${level(p.n)}">${esc(t('lvl')[level(p.n)])}</span>`,esc(aL(p.area)),R(fN(p.total))]));
+  const pod=people(sel,all).slice(0,3).map((p,i)=>`<div class="pod"><div class="medal m${i+1}">${p.rank}</div><div><b>${esc(p.who)}</b><small><b style="display:inline;font-size:15px;color:var(--kd)">${fM(p.rew)}</b> · ${esc(t('ideasN')(p.n))}</small></div></div>`).join('');
+  const mx=Math.max(1,...P.map(p=>p.rew));
+  const rows=P.map(p=>tr([Cc(`<b>${p.rank}</b>`),`<b>${esc(p.who)}</b>`,R(`<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><b>${fM(p.rew)}</b><div class="bar" style="width:70px"><i style="width:${Math.round(p.rew/mx*100)}%"></i></div></div>`),R(p.rew?fM(p.avg):'–'),R(fN(p.n)),R(fN(p.team)),R(fN(p.appr)),R(fN(p.real)),fD(p.first),fD(p.last),`<span class="lvl lvl-${level(p.n)}">${esc(t('lvl')[level(p.n)])}</span>`,esc(aL(p.area)),R(fN(p.total))]));
   $('#v-pe').innerHTML=`<div class="vhead"><div><h2>${esc(t('peTitle'))}</h2><p class="sub">${esc(t('peSub'))} · ${esc(scopeTxt())}</p></div></div>
    <div class="podium">${pod}</div>
    <div class="toolbar"><input class="search" id="peQ" type="search" placeholder="${esc(t('search'))}" value="${esc(st.peQ)}" aria-label="${esc(t('search'))}"></div>
-   ${table([[t('hRank'),'c'],t('hWho'),[t('hIdeas'),'r'],[t('hTeam'),'r'],[t('hAppr'),'r'],[t('hReal'),'r'],[t('hRew'),'r'],t('hFirst'),t('hLast'),t('hLevel'),t('hMainArea'),[t('hAllTime'),'r']],rows)}
+   ${table([[t('hRank'),'c'],t('hWho'),[t('hRewCum'),'r'],[t('hAvgIdea'),'r'],[t('hIdeas'),'r'],[t('hTeam'),'r'],[t('hAppr'),'r'],[t('hReal'),'r'],t('hFirst'),t('hLast'),t('hLevel'),t('hMainArea'),[t('hAllTime'),'r']],rows)}
    <p class="hint">${esc(t('lvlNote'))}</p>`;
   $('#peQ').oninput=e=>{st.peQ=e.target.value;const pos=e.target.selectionStart;vPe();const n=$('#peQ');n.focus();n.setSelectionRange(pos,pos)};
 }
@@ -1268,9 +1270,9 @@ function exportXlsx(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,s
   const open=all.filter(i=>['wait','appr','draft'].includes(i.phase)).sort((a,b)=>b.age-a.age);
   const s2=XLSX.utils.aoa_to_sheet([[t('hId'),t('hTitle'),t('hSub'),t('hArea'),t('hDate'),t('hAge'),t('hPhase'),t('hRealizer'),t('hStep')],...open.map(i=>[i.id,i.title,i.who,aL(i.area),iso(i.date),i.age,phL(i.phase),i.realizer||t('noReal'),stepOf(i)])]);
   s2['!cols']=[{wch:10},{wch:50},{wch:24},{wch:20},{wch:12},{wch:10},{wch:26},{wch:22},{wch:60}];XLSX.utils.book_append_sheet(wb,s2,t('xlsAction'));
-  const P=people(sel,all);const s3=XLSX.utils.aoa_to_sheet([[t('hRank'),t('hWho'),t('hIdeas'),t('hTeam'),t('hAppr'),t('hReal'),`${t('hRew')} (${cu})`,t('hFirst'),t('hLast'),t('hLevel'),t('hMainArea'),t('hAllTime')],
-    ...P.map(p=>[p.rank,p.who,p.n,p.team,p.appr,p.real,money(p.rew),iso(p.first),iso(p.last),t('lvl')[level(p.n)],aL(p.area),p.total])]);
-  s3['!cols']=[{wch:5},{wch:26},{wch:8},{wch:8},{wch:10},{wch:12},{wch:12},{wch:12},{wch:12},{wch:14},{wch:22},{wch:12}];XLSX.utils.book_append_sheet(wb,s3,t('xlsPeople'));
+  const P=people(sel,all);const s3=XLSX.utils.aoa_to_sheet([[t('hRank'),t('hWho'),`${t('hRewCum')} (${cu})`,`${t('hAvgIdea')} (${cu})`,t('hIdeas'),t('hTeam'),t('hAppr'),t('hReal'),t('hFirst'),t('hLast'),t('hLevel'),t('hMainArea'),t('hAllTime')],
+    ...P.map(p=>[p.rank,p.who,money(p.rew),money(p.avg),p.n,p.team,p.appr,p.real,iso(p.first),iso(p.last),t('lvl')[level(p.n)],aL(p.area),p.total])]);
+  s3['!cols']=[{wch:5},{wch:26},{wch:14},{wch:12},{wch:8},{wch:8},{wch:10},{wch:12},{wch:12},{wch:12},{wch:14},{wch:22},{wch:12}];XLSX.utils.book_append_sheet(wb,s3,t('xlsPeople'));
   XLSX.writeFile(wb,`Idea_management_${st.S.plant}_${iso(st.data.rep)}.xlsx`);
 }
 
