@@ -105,7 +105,7 @@ function vOv(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,st.data.
   </div>
   <div class="kpis">
    ${kpi(K.total,fN(M.total),KS.total(fN(M.sent),fN(M.drafts)),C.cy)}${kpi(K.people,fN(M.people),KS.people(fN(M.ipp,1),fP(M.repShare)),C.cy)}
-   ${kpi(K.appr,fP(M.apprRate),KS.appr(fN(M.appr),fN(M.evald)),C.lg)}${kpi(K.real,fN(M.real),KS.real(fP(M.realRate)),C.lg)}
+   ${kpi(K.appr,fP(M.apprRate),KS.appr(fN(M.appr),fN(M.evald)),C.lg)}${kpi(K.realRate,fP(M.realRate),KS.realRate(fN(M.real),fN(M.appr),fP(div(M.real,M.sent))),C.lg)}
    ${kpi(K.rew,fM(M.rewards),KS.rew(fM(M.avgRew),fN(M.rewarded)),C.ye)}${kpi(K.sav,fM(M.savings),KS.sav(fN(M.savCnt),fM(M.savReal)),C.dg)}
    ${kpi(K.roi,fX(M.roi),KS.roi(fX(M.roiEx)),C.dg)}${kpi(K.ytd,(M.ytdChg>=0?'+':'')+fP(M.ytdChg),KS.ytd(fN(M.ytd),fN(M.ytdPrev)),C.or)}
    ${kpi(K.bozp,fP(M.bozpRate),KS.bozp(fN(M.bozpReal),fN(M.bozpAppr),fP(M.nbozpRate)),C.or)}${kpi(K.wait,fN(M.waiting),KS.wait(fN(M.inImpl)),C.or)}
@@ -145,7 +145,7 @@ function vAn(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,st.data.
   const grp=[i=>i.photo,i=>!i.photo,i=>i.nAuth>1,i=>i.nAuth===1];
   const drRows=t('dr').map((l,k)=>{const a=sel.filter(grp[k]),ap=cnt(a,isAppr),rj=cnt(a,i=>i.phase==='rej');return tr([esc(l),R(fN(a.length)),R(fN(ap)),R(fP(div(ap,ap+rj))),R(fM(div(sumN(a,i=>i.rew),cnt(a,i=>i.rew>0))))])});
   const RZ=realizers(sel);const reRows=RZ.map(x=>tr([esc(x.who),R(fN(x.n)),R(fN(x.done)),R(fN(x.open)),R(`<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end">${fP(div(x.done,x.n))}<div class="bar" style="width:70px"><i style="width:${Math.round(div(x.done,x.n)*100)}%;background:var(--lg)"></i></div></div>`)]));
-  const kpiRows=[[t('k').total,fN(M.total)],[t('k').people,fN(M.people)],[T[st.lang].fun[2],fN(M.evald)],[t('hAppr'),fN(M.appr)],[t('k').appr,fP(M.apprRate)],[t('k').real,fN(M.real)],
+  const kpiRows=[[t('k').total,fN(M.total)],[t('k').people,fN(M.people)],[T[st.lang].fun[2],fN(M.evald)],[t('hAppr'),fN(M.appr)],[t('k').appr,fP(M.apprRate)],[t('k').real,fN(M.real)],[t('k').realRate,fP(M.realRate)],
     [t('k').wait,fN(M.waiting)],[t('ph').draft,fN(M.drafts)],[t('k').rew,fM(M.rewards)],[t('k').sav,fM(M.savings)],[t('k').roi,fX(M.roi)],[t('dLead'),fN(M.lead)+' '+t('days')],[t('k').old,fN(M.old90)],[t('k').char,fM(M.chTot)]].map(r=>tr([esc(r[0]),R(`<b>${r[1]}</b>`)])).join('')
     +`<tr><td colspan="2" style="padding-top:10px"><b>${esc(t('phSplit'))}</b></td></tr>`
     +['done','appr','wait','rej','draft'].map(p=>tr(['&nbsp;&nbsp;'+esc(t('ph')[p]),R(fN(cnt(sel,i=>i.phase===p)))])).join('');

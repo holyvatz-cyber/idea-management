@@ -5,7 +5,7 @@
 function exportXlsx(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,st.data.rep,st.S);const wb=XLSX.utils.book_new();
   const cz=st.lang!=='en';const money=v=>v===null||v===undefined?'':Math.round((cz?v:v/fx())*100)/100;const cu=cz?'Kč':'€';
   const K=t('k');
-  const kp=[[t('tKpi'),scopeTxt()],[K.total,M.total],[K.people,M.people],[T[st.lang].fun[2],M.evald],[t('hAppr'),M.appr],[K.appr,M.apprRate],[K.real,M.real],[K.wait,M.waiting],[t('ph').draft,M.drafts],
+  const kp=[[t('tKpi'),scopeTxt()],[K.total,M.total],[K.people,M.people],[T[st.lang].fun[2],M.evald],[t('hAppr'),M.appr],[K.appr,M.apprRate],[K.real,M.real],[K.realRate,M.realRate],[K.wait,M.waiting],[t('ph').draft,M.drafts],
     [`${K.rew} (${cu})`,money(M.rewards)],[`${K.sav} (${cu})`,money(M.savings)],[K.roi,M.roi],[K.bozp,M.bozpRate],[K.old,M.old90],[`${K.char} (${cu})`,money(M.chTot)],[`${t('cst')[9]} (${cu})`,money(M.cost)]];
   const s0=XLSX.utils.aoa_to_sheet(kp);s0['!cols']=[{wch:38},{wch:18}];XLSX.utils.book_append_sheet(wb,s0,t('xlsKpi'));
   const H=[t('hId'),t('hDate'),t('hYear'),t('hTitle'),t('hSub'),t('dTeam'),t('dArea'),t('dPlace'),t('dFocus'),t('dSelf'),t('dCat'),t('dTheme'),'Koef',`${t('dRew1')} (${cu})`,`${t('dRew2')} (${cu})`,`${t('dSav')} (${cu})`,`${t('dCost')} (${cu})`,t('dTtz'),t('dReal'),t('hPhase'),t('dDone'),t('dLead'),t('dAge'),t('dPhoto'),t('dSrc'),t('dNote'),t('dCo')];
@@ -41,7 +41,7 @@ async function exportPptx(){toast(t('generating'));
   // 2 KPI
   s=p.addSlide();head(s,t('pptKpi'));
   const tiles=[[K.total,fN(M.total),KS.total(fN(M.sent),fN(M.drafts)),'0099DE'],[K.people,fN(M.people),KS.people(fN(M.ipp,1),fP(M.repShare)),'0099DE'],[K.appr,fP(M.apprRate),KS.appr(fN(M.appr),fN(M.evald)),'87C15F'],
-    [K.real,fN(M.real),KS.real(fP(M.realRate)),'87C15F'],[K.rew,fM(M.rewards),KS.rew(fM(M.avgRew),fN(M.rewarded)),'FFD25C'],[K.sav,fM(M.savings),KS.sav(fN(M.savCnt),fM(M.savReal)),'004B46'],
+    [K.realRate,fP(M.realRate),KS.realRate(fN(M.real),fN(M.appr),fP(div(M.real,M.sent))),'87C15F'],[K.rew,fM(M.rewards),KS.rew(fM(M.avgRew),fN(M.rewarded)),'FFD25C'],[K.sav,fM(M.savings),KS.sav(fN(M.savCnt),fM(M.savReal)),'004B46'],
     [K.roi,fX(M.roi),KS.roi(fX(M.roiEx)),'004B46'],[K.ytd,(M.ytdChg>=0?'+':'')+fP(M.ytdChg),KS.ytd(fN(M.ytd),fN(M.ytdPrev)),'F06E00'],[K.bozp,fP(M.bozpRate),KS.bozp(fN(M.bozpReal),fN(M.bozpAppr),fP(M.nbozpRate)),'F06E00'],
     [K.wait,fN(M.waiting),KS.wait(fN(M.inImpl)),'F06E00'],[K.old,fN(M.old90),KS.old(fN(M.age)),'F06E00'],[K.char,fM(M.chTot),KS.char(fM(M.chDed),fM(M.chFirm)),'87C15F']];
   tiles.forEach((k,ix)=>{const c=ix%4,r=Math.floor(ix/4),x=.5+c*3.1,y=1.3+r*1.85;s.addShape(p.ShapeType.rect,{x,y,w:2.95,h:1.7,fill:{color:'F3F6F8'},line:{color:'F3F6F8'}});

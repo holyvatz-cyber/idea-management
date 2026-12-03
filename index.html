@@ -633,10 +633,10 @@ wd:['Po','Út','St','Čt','Pá','So','Ne'],wdl:['Pondělí','Úterý','Středa',
 mon:['led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'],
 heroLead:(n,p)=>`${n} ${n===1?'nápad':n<5&&n>0?'nápady':'nápadů'} od ${p} ${p===1?'zaměstnance':'zaměstnanců'}`,heroSub:(a,e)=>`Technický tým schválil ${a} z ${e} vyhodnocených nápadů.`,
 ringLbl:'schváleno',bsReal:'zrealizováno',bsRew:'odměny',bsChar:'na charitu',
-k:{total:'Založené nápady',people:'Zapojení zaměstnanci',appr:'Míra schválení',real:'Zrealizováno',rew:'Přiznané odměny',sav:'Vyčíslený přínos',
+k:{total:'Založené nápady',people:'Zapojení zaměstnanci',appr:'Míra schválení',real:'Zrealizováno',realRate:'Míra realizace',rew:'Přiznané odměny',sav:'Vyčíslený přínos',
 roi:'ROI programu',ytd:'Letos vs. loni (YTD)',bozp:'Realizace BOZP',wait:'Čeká na hodnocení',old:'Otevřené > 90 dní',char:'Na charitu celkem'},
 ks:{total:(s,d)=>`odesláno ${s} · koncepty ${d}`,people:(i,r)=>`Ø ${i} nápadu na osobu · opakovaně ${r}`,appr:(a,e)=>`${a} schváleno z ${e} vyhodnocených`,
-real:r=>`potvrzeno v POKA · ${r} ze schválených`,rew:(a,n)=>`Ø ${a} · ${n} odměněných nápadů`,sav:(n,r)=>`ročně · u ${n} nápadů · zrealizováno ${r}`,
+real:r=>`potvrzeno v POKA · ${r} ze schválených`,realRate:(r,a,s)=>`${r} zrealizováno z ${a} schválených · ${s} z podaných`,rew:(a,n)=>`Ø ${a} · ${n} odměněných nápadů`,sav:(n,r)=>`ročně · u ${n} nápadů · zrealizováno ${r}`,
 roi:x=>`bez největšího nápadu ${x}`,ytd:(a,b)=>`${a} letos vs. ${b} loni · nezávisí na výběru`,bozp:(a,b,o)=>`${a} z ${b} schválených · ostatní ${o}`,
 wait:n=>`+ ${n} schváleno, čeká na realizaci`,old:d=>`Ø stáří otevřených ${d} dní`,char:(a,b)=>`odvod ${a} + firma ${b}`},
 secTrend:'Vývoj v čase',secPipe:'Zpracování nápadů',secWhere:'Kde a na co se zlepšuje',secPeople:'Lidé',
@@ -752,10 +752,10 @@ wd:['Mo','Tu','We','Th','Fr','Sa','Su'],wdl:['Monday','Tuesday','Wednesday','Thu
 mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
 heroLead:(n,p)=>`${n} ${n===1?'idea':'ideas'} from ${p} ${p===1?'employee':'employees'}`,heroSub:(a,e)=>`The technical team approved ${a} of ${e} evaluated ideas.`,
 ringLbl:'approved',bsReal:'implemented',bsRew:'rewards',bsChar:'to charity',
-k:{total:'Ideas created',people:'Employees involved',appr:'Approval rate',real:'Implemented',rew:'Rewards granted',sav:'Quantified benefit',
+k:{total:'Ideas created',people:'Employees involved',appr:'Approval rate',real:'Implemented',realRate:'Implementation rate',rew:'Rewards granted',sav:'Quantified benefit',
 roi:'Programme ROI',ytd:'This year vs. last (YTD)',bozp:'H&S implementation',wait:'Awaiting evaluation',old:'Open > 90 days',char:'To charity in total'},
 ks:{total:(s,d)=>`submitted ${s} · drafts ${d}`,people:(i,r)=>`avg ${i} ideas per person · repeat ${r}`,appr:(a,e)=>`${a} approved of ${e} evaluated`,
-real:r=>`confirmed in POKA · ${r} of approved`,rew:(a,n)=>`avg ${a} · ${n} rewarded ideas`,sav:(n,r)=>`per year · ${n} ideas · implemented ${r}`,
+real:r=>`confirmed in POKA · ${r} of approved`,realRate:(r,a,s)=>`${r} implemented of ${a} approved · ${s} of submitted`,rew:(a,n)=>`avg ${a} · ${n} rewarded ideas`,sav:(n,r)=>`per year · ${n} ideas · implemented ${r}`,
 roi:x=>`without the largest idea ${x}`,ytd:(a,b)=>`${a} this year vs. ${b} last year · independent of selection`,bozp:(a,b,o)=>`${a} of ${b} approved · other ${o}`,
 wait:n=>`+ ${n} approved, awaiting implementation`,old:d=>`avg age of open ideas ${d} days`,char:(a,b)=>`deduction ${a} + company ${b}`},
 secTrend:'Trend over time',secPipe:'Idea processing',secWhere:'Where and what we improve',secPeople:'People',
@@ -960,7 +960,7 @@ function vOv(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,st.data.
   </div>
   <div class="kpis">
    ${kpi(K.total,fN(M.total),KS.total(fN(M.sent),fN(M.drafts)),C.cy)}${kpi(K.people,fN(M.people),KS.people(fN(M.ipp,1),fP(M.repShare)),C.cy)}
-   ${kpi(K.appr,fP(M.apprRate),KS.appr(fN(M.appr),fN(M.evald)),C.lg)}${kpi(K.real,fN(M.real),KS.real(fP(M.realRate)),C.lg)}
+   ${kpi(K.appr,fP(M.apprRate),KS.appr(fN(M.appr),fN(M.evald)),C.lg)}${kpi(K.realRate,fP(M.realRate),KS.realRate(fN(M.real),fN(M.appr),fP(div(M.real,M.sent))),C.lg)}
    ${kpi(K.rew,fM(M.rewards),KS.rew(fM(M.avgRew),fN(M.rewarded)),C.ye)}${kpi(K.sav,fM(M.savings),KS.sav(fN(M.savCnt),fM(M.savReal)),C.dg)}
    ${kpi(K.roi,fX(M.roi),KS.roi(fX(M.roiEx)),C.dg)}${kpi(K.ytd,(M.ytdChg>=0?'+':'')+fP(M.ytdChg),KS.ytd(fN(M.ytd),fN(M.ytdPrev)),C.or)}
    ${kpi(K.bozp,fP(M.bozpRate),KS.bozp(fN(M.bozpReal),fN(M.bozpAppr),fP(M.nbozpRate)),C.or)}${kpi(K.wait,fN(M.waiting),KS.wait(fN(M.inImpl)),C.or)}
@@ -1000,7 +1000,7 @@ function vAn(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,st.data.
   const grp=[i=>i.photo,i=>!i.photo,i=>i.nAuth>1,i=>i.nAuth===1];
   const drRows=t('dr').map((l,k)=>{const a=sel.filter(grp[k]),ap=cnt(a,isAppr),rj=cnt(a,i=>i.phase==='rej');return tr([esc(l),R(fN(a.length)),R(fN(ap)),R(fP(div(ap,ap+rj))),R(fM(div(sumN(a,i=>i.rew),cnt(a,i=>i.rew>0))))])});
   const RZ=realizers(sel);const reRows=RZ.map(x=>tr([esc(x.who),R(fN(x.n)),R(fN(x.done)),R(fN(x.open)),R(`<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end">${fP(div(x.done,x.n))}<div class="bar" style="width:70px"><i style="width:${Math.round(div(x.done,x.n)*100)}%;background:var(--lg)"></i></div></div>`)]));
-  const kpiRows=[[t('k').total,fN(M.total)],[t('k').people,fN(M.people)],[T[st.lang].fun[2],fN(M.evald)],[t('hAppr'),fN(M.appr)],[t('k').appr,fP(M.apprRate)],[t('k').real,fN(M.real)],
+  const kpiRows=[[t('k').total,fN(M.total)],[t('k').people,fN(M.people)],[T[st.lang].fun[2],fN(M.evald)],[t('hAppr'),fN(M.appr)],[t('k').appr,fP(M.apprRate)],[t('k').real,fN(M.real)],[t('k').realRate,fP(M.realRate)],
     [t('k').wait,fN(M.waiting)],[t('ph').draft,fN(M.drafts)],[t('k').rew,fM(M.rewards)],[t('k').sav,fM(M.savings)],[t('k').roi,fX(M.roi)],[t('dLead'),fN(M.lead)+' '+t('days')],[t('k').old,fN(M.old90)],[t('k').char,fM(M.chTot)]].map(r=>tr([esc(r[0]),R(`<b>${r[1]}</b>`)])).join('')
     +`<tr><td colspan="2" style="padding-top:10px"><b>${esc(t('phSplit'))}</b></td></tr>`
     +['done','appr','wait','rej','draft'].map(p=>tr(['&nbsp;&nbsp;'+esc(t('ph')[p]),R(fN(cnt(sel,i=>i.phase===p)))])).join('');
@@ -1277,7 +1277,7 @@ function exportSettings(){download(new Blob([JSON.stringify({app:'idea-managemen
 function exportXlsx(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,st.data.rep,st.S);const wb=XLSX.utils.book_new();
   const cz=st.lang!=='en';const money=v=>v===null||v===undefined?'':Math.round((cz?v:v/fx())*100)/100;const cu=cz?'Kč':'€';
   const K=t('k');
-  const kp=[[t('tKpi'),scopeTxt()],[K.total,M.total],[K.people,M.people],[T[st.lang].fun[2],M.evald],[t('hAppr'),M.appr],[K.appr,M.apprRate],[K.real,M.real],[K.wait,M.waiting],[t('ph').draft,M.drafts],
+  const kp=[[t('tKpi'),scopeTxt()],[K.total,M.total],[K.people,M.people],[T[st.lang].fun[2],M.evald],[t('hAppr'),M.appr],[K.appr,M.apprRate],[K.real,M.real],[K.realRate,M.realRate],[K.wait,M.waiting],[t('ph').draft,M.drafts],
     [`${K.rew} (${cu})`,money(M.rewards)],[`${K.sav} (${cu})`,money(M.savings)],[K.roi,M.roi],[K.bozp,M.bozpRate],[K.old,M.old90],[`${K.char} (${cu})`,money(M.chTot)],[`${t('cst')[9]} (${cu})`,money(M.cost)]];
   const s0=XLSX.utils.aoa_to_sheet(kp);s0['!cols']=[{wch:38},{wch:18}];XLSX.utils.book_append_sheet(wb,s0,t('xlsKpi'));
   const H=[t('hId'),t('hDate'),t('hYear'),t('hTitle'),t('hSub'),t('dTeam'),t('dArea'),t('dPlace'),t('dFocus'),t('dSelf'),t('dCat'),t('dTheme'),'Koef',`${t('dRew1')} (${cu})`,`${t('dRew2')} (${cu})`,`${t('dSav')} (${cu})`,`${t('dCost')} (${cu})`,t('dTtz'),t('dReal'),t('hPhase'),t('dDone'),t('dLead'),t('dAge'),t('dPhoto'),t('dSrc'),t('dNote'),t('dCo')];
@@ -1313,7 +1313,7 @@ async function exportPptx(){toast(t('generating'));
   // 2 KPI
   s=p.addSlide();head(s,t('pptKpi'));
   const tiles=[[K.total,fN(M.total),KS.total(fN(M.sent),fN(M.drafts)),'0099DE'],[K.people,fN(M.people),KS.people(fN(M.ipp,1),fP(M.repShare)),'0099DE'],[K.appr,fP(M.apprRate),KS.appr(fN(M.appr),fN(M.evald)),'87C15F'],
-    [K.real,fN(M.real),KS.real(fP(M.realRate)),'87C15F'],[K.rew,fM(M.rewards),KS.rew(fM(M.avgRew),fN(M.rewarded)),'FFD25C'],[K.sav,fM(M.savings),KS.sav(fN(M.savCnt),fM(M.savReal)),'004B46'],
+    [K.realRate,fP(M.realRate),KS.realRate(fN(M.real),fN(M.appr),fP(div(M.real,M.sent))),'87C15F'],[K.rew,fM(M.rewards),KS.rew(fM(M.avgRew),fN(M.rewarded)),'FFD25C'],[K.sav,fM(M.savings),KS.sav(fN(M.savCnt),fM(M.savReal)),'004B46'],
     [K.roi,fX(M.roi),KS.roi(fX(M.roiEx)),'004B46'],[K.ytd,(M.ytdChg>=0?'+':'')+fP(M.ytdChg),KS.ytd(fN(M.ytd),fN(M.ytdPrev)),'F06E00'],[K.bozp,fP(M.bozpRate),KS.bozp(fN(M.bozpReal),fN(M.bozpAppr),fP(M.nbozpRate)),'F06E00'],
     [K.wait,fN(M.waiting),KS.wait(fN(M.inImpl)),'F06E00'],[K.old,fN(M.old90),KS.old(fN(M.age)),'F06E00'],[K.char,fM(M.chTot),KS.char(fM(M.chDed),fM(M.chFirm)),'87C15F']];
   tiles.forEach((k,ix)=>{const c=ix%4,r=Math.floor(ix/4),x=.5+c*3.1,y=1.3+r*1.85;s.addShape(p.ShapeType.rect,{x,y,w:2.95,h:1.7,fill:{color:'F3F6F8'},line:{color:'F3F6F8'}});
