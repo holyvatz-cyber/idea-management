@@ -6,7 +6,18 @@
 const PHASES=['done','appr','wait','draft','rej'];
 const PHASE_CZ={done:'Zrealizováno',appr:'Schváleno – v realizaci',wait:'Čeká na hodnocení',draft:'Koncept v POKA',rej:'Zamítnuto'};
 const FOCUS=['bozp','quality','energy','muda','scrap','other'];
-const FOCUS_KEY={bozp:'zdrav',quality:'kvalit',energy:'energ',muda:'muda',scrap:'scrap',other:'jine'};
+const FOCUS_KEY={bozp:['zdrav','healthy','safe'],quality:['kvalit','quality'],energy:['energ'],muda:['muda','young'],scrap:['scrap'],other:['jine','other']};
+/* ---------- sjednocení hodnot (export POKA může být česky, anglicky i smíšeně) ---------- */
+const CAT_EN={'ripe fruit':'ZRALÉ OVOCE','big project':'VELKÝ PROJEKT','diamond':'DIAMANT','non-improver':'NEZLEPŠOVÁK','non-improvement':'NEZLEPŠOVÁK','non improver':'NEZLEPŠOVÁK','non improvement':'NEZLEPŠOVÁK'};
+const CAT_CZ={'zrale ovoce':'ZRALÉ OVOCE','velky projekt':'VELKÝ PROJEKT','diamant':'DIAMANT','nezlepsovak':'NEZLEPŠOVÁK'};
+function normCat(v){ if(v===null||v===undefined) return null; const t=String(v).replace(/["“”„'‘’]/g,'').trim(); if(!t) return null;
+  const k=strip(t); return CAT_CZ[k]||CAT_EN[k]||t; }
+const THEME_MAP={'zdrava a bezpecna prace':'Zdravá a bezpečná práce','healthy and safe work':'Zdravá a bezpečná práce','muda':'MUDA','young':'MUDA',
+  'kvalita a reklamace':'Kvalita a reklamace','quality & complaints':'Kvalita a reklamace','quality and complaints':'Kvalita a reklamace',
+  'energie a ucinnost':'Energie a účinnost','energeticka ucinnost':'Energie a účinnost','energy and efficiency':'Energie a účinnost','energy efficiency':'Energie a účinnost','scrap':'Scrap'};
+const normTtz=v=>{const s=strip(v); return s==='approved'?'schvaleno':s==='rejected'?'zamitnuto':s};
+const normYes=v=>{const s=strip(v); return s==='yes'?'ano':s==='no'?'ne':s};
+const isDraftStatus=v=>{const s=strip(v); return s==='akce probiha'||s==='in progress'};
 const CATS=['ZRALÉ OVOCE','VELKÝ PROJEKT','DIAMANT','NEZLEPŠOVÁK'];
 const THEMES=['Zdravá a bezpečná práce','MUDA','Kvalita a reklamace','Energie a účinnost','Scrap'];
 const AREA_DEFAULT='Celozávodní / obecné';
@@ -55,7 +66,7 @@ const titleCase=s=>trim1(s).toLowerCase().split(' ').map(w=>/^(ml|st)\.?$/.test(
 const FIELDS=[['id','x','Completion ID'],['date','x','Created Date'],['time','x','Created Time'],['title','x','Title'],['title2','s','(ID 78)'],['author','x','Author'],
 ['status','x','status'],['loc','x','Location Name'],['plant','x','Location Plant'],['names','s','(ID 501)'],['focus','s','(ID 85)'],['self','s','(ID 97)'],
 ['ttz','s','(ID 513)'],['cat','s','(ID 496)'],['theme','s','(ID 503)'],['rew1','s','(ID 504)'],['sav','s','(ID 498)'],['rew2','s','(ID 510)'],['resp','s','(ID 507)'],
-['done','s','(ID 511)'],['ddate','s','(ID 508)'],['photo','s','(ID 94)'],['co','s','(ID 88)'],['proc','s','(ID 90)'],['jak','s','(ID 92)'],['cost','s','naklad'],['subdate','x','Submitted Date']];
+['done','s','(ID 511)'],['ddate','s','(ID 508)'],['photo','s','(ID 94)'],['co','s','(ID 88)'],['proc','s','(ID 90)'],['jak','s','(ID 92)'],['cost','s','(ID 514)'],['subdate','x','Submitted Date']];
 function mapCols(hdr){
   const H=hdr.map(h=>strip(h)), out={};
   for(const [k,t,key] of FIELDS){
@@ -128,9 +139,9 @@ function buildIdeas(exp,S){
     if(!area){ if(!loc) area=AREA_DEFAULT; else area=areaMap.get(strip(loc.slice(0,6)))||areaMap.get(strip(loc))||AREA_DEFAULT; }
     const lm=loc?loc.match(/\|([^|]*)\|/):null; const place=loc?(lm?lm[1]:loc):'—';
     const focusTxt=o.focus?String(o.focus):''; const fs=strip(focusTxt);
-    const focus={}; for(const f of FOCUS) focus[f]=fs.includes(FOCUS_KEY[f]);
-    const cat=o.cat?String(o.cat).replace(/"/g,'').trim():null;
-    let theme=null,coef=null; if(o.theme){const t=String(o.theme);theme=trim1(t.split('(')[0]);if(strip(theme)==='energeticka ucinnost')theme='Energie a účinnost';
+    const focus={}; for(const f of FOCUS) focus[f]=FOCUS_KEY[f].some(k=>fs.includes(k));
+    const cat=normCat(o.cat);
+    let theme=null,coef=null; if(o.theme){const t=String(o.theme);theme=trim1(t.split('(')[0]);theme=THEME_MAP[strip(theme)]||theme;
       const cm=t.match(/\(([\d.,]+)\)/); if(cm) coef=parseFloat(cm[1].replace(',','.'));}
     const rew1raw=num(o.rew1);
     const rew1=num(k.rew1)!==null?num(k.rew1):rew1raw;
@@ -138,12 +149,12 @@ function buildIdeas(exp,S){
     let sav; if(num(k.sav)!==null) sav=num(k.sav)||null; else sav=num(o.sav)||null;
     const cost=num(o.cost)||null;
     const resp=o.resp?trim1(String(o.resp)):null, rs=strip(resp);
-    const REJW=['zamitnuto','nebude realizovano'], DONEW=['zrealizovano'];
+    const REJW=['zamitnuto','nebude realizovano','rejected','will not be implemented','will not be realized','not implemented'], DONEW=['zrealizovano','implemented','realized','completed'];
     let realizer=null; if(resp&&!REJW.includes(rs)&&!DONEW.includes(rs)){const n2=namer(resp);realizer=n2.known?n2.name:resp;}
-    const ttz=strip(o.ttz), done=strip(o.done), ddate=dayOf(o.ddate);
+    const ttz=normTtz(o.ttz), done=normYes(o.done), ddate=dayOf(o.ddate);
     let phase=PH_FROM_TEXT(k.phase);
     if(!phase){
-      if(strip(o.status)==='akce probiha') phase='draft';
+      if(isDraftStatus(o.status)) phase='draft';
       else if(ttz==='zamitnuto'||REJW.includes(rs)) phase='rej';
       else if(done==='ano'||DONEW.includes(rs)||ddate!==null) phase='done';
       else if(ttz==='schvaleno'||cat||rew1raw!==null||realizer) phase='appr';
@@ -156,10 +167,10 @@ function buildIdeas(exp,S){
       id, src:o.src, date, year:dYear(date), month:monthKey(date),
       title:clean(o.title)||clean(o.title2)||'(bez názvu – koncept)',
       who:nm.name, whoNew:!!first&&!nm.known, team, nAuth, area, place, focusTxt, focus,
-      self:o.self?String(o.self):null, cat, theme, coef,
+      self:normCat(o.self), cat, theme, coef,
       rew1, rew2, rew:(rew1===null&&rew2===null)?null:(rew1||0)+(rew2||0), sav, cost,
       ttz:o.ttz?String(o.ttz):null, realizer, done:o.done?String(o.done):null, ddate, phase,
-      lead:(ddate!==null)?ddate-date:null, photo:!(o.photo===null||strip(o.photo)==='ne'),
+      lead:(ddate!==null)?ddate-date:null, photo:!(o.photo===null||['ne','no'].includes(strip(o.photo))),
       wd:((new Date(date*DAY).getUTCDay()+6)%7), time:t, band:t===null?null:(t>=0.25&&t<14/24?0:(t>=14/24&&t<22/24?1:2)),
       source:o.src==='E'?'POKA':(o.zdroj||'manual'), co:clean(o.co), proc:clean(o.proc), jak:clean(o.jak),
       note:[clean(o.note),clean(k.note)].filter(Boolean).join(' '), korr:kor.has(String(id)),

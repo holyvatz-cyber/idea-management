@@ -351,7 +351,18 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 const PHASES=['done','appr','wait','draft','rej'];
 const PHASE_CZ={done:'Zrealizováno',appr:'Schváleno – v realizaci',wait:'Čeká na hodnocení',draft:'Koncept v POKA',rej:'Zamítnuto'};
 const FOCUS=['bozp','quality','energy','muda','scrap','other'];
-const FOCUS_KEY={bozp:'zdrav',quality:'kvalit',energy:'energ',muda:'muda',scrap:'scrap',other:'jine'};
+const FOCUS_KEY={bozp:['zdrav','healthy','safe'],quality:['kvalit','quality'],energy:['energ'],muda:['muda','young'],scrap:['scrap'],other:['jine','other']};
+/* ---------- sjednocení hodnot (export POKA může být česky, anglicky i smíšeně) ---------- */
+const CAT_EN={'ripe fruit':'ZRALÉ OVOCE','big project':'VELKÝ PROJEKT','diamond':'DIAMANT','non-improver':'NEZLEPŠOVÁK','non-improvement':'NEZLEPŠOVÁK','non improver':'NEZLEPŠOVÁK','non improvement':'NEZLEPŠOVÁK'};
+const CAT_CZ={'zrale ovoce':'ZRALÉ OVOCE','velky projekt':'VELKÝ PROJEKT','diamant':'DIAMANT','nezlepsovak':'NEZLEPŠOVÁK'};
+function normCat(v){ if(v===null||v===undefined) return null; const t=String(v).replace(/["“”„'‘’]/g,'').trim(); if(!t) return null;
+  const k=strip(t); return CAT_CZ[k]||CAT_EN[k]||t; }
+const THEME_MAP={'zdrava a bezpecna prace':'Zdravá a bezpečná práce','healthy and safe work':'Zdravá a bezpečná práce','muda':'MUDA','young':'MUDA',
+  'kvalita a reklamace':'Kvalita a reklamace','quality & complaints':'Kvalita a reklamace','quality and complaints':'Kvalita a reklamace',
+  'energie a ucinnost':'Energie a účinnost','energeticka ucinnost':'Energie a účinnost','energy and efficiency':'Energie a účinnost','energy efficiency':'Energie a účinnost','scrap':'Scrap'};
+const normTtz=v=>{const s=strip(v); return s==='approved'?'schvaleno':s==='rejected'?'zamitnuto':s};
+const normYes=v=>{const s=strip(v); return s==='yes'?'ano':s==='no'?'ne':s};
+const isDraftStatus=v=>{const s=strip(v); return s==='akce probiha'||s==='in progress'};
 const CATS=['ZRALÉ OVOCE','VELKÝ PROJEKT','DIAMANT','NEZLEPŠOVÁK'];
 const THEMES=['Zdravá a bezpečná práce','MUDA','Kvalita a reklamace','Energie a účinnost','Scrap'];
 const AREA_DEFAULT='Celozávodní / obecné';
@@ -400,7 +411,7 @@ const titleCase=s=>trim1(s).toLowerCase().split(' ').map(w=>/^(ml|st)\.?$/.test(
 const FIELDS=[['id','x','Completion ID'],['date','x','Created Date'],['time','x','Created Time'],['title','x','Title'],['title2','s','(ID 78)'],['author','x','Author'],
 ['status','x','status'],['loc','x','Location Name'],['plant','x','Location Plant'],['names','s','(ID 501)'],['focus','s','(ID 85)'],['self','s','(ID 97)'],
 ['ttz','s','(ID 513)'],['cat','s','(ID 496)'],['theme','s','(ID 503)'],['rew1','s','(ID 504)'],['sav','s','(ID 498)'],['rew2','s','(ID 510)'],['resp','s','(ID 507)'],
-['done','s','(ID 511)'],['ddate','s','(ID 508)'],['photo','s','(ID 94)'],['co','s','(ID 88)'],['proc','s','(ID 90)'],['jak','s','(ID 92)'],['cost','s','naklad'],['subdate','x','Submitted Date']];
+['done','s','(ID 511)'],['ddate','s','(ID 508)'],['photo','s','(ID 94)'],['co','s','(ID 88)'],['proc','s','(ID 90)'],['jak','s','(ID 92)'],['cost','s','(ID 514)'],['subdate','x','Submitted Date']];
 function mapCols(hdr){
   const H=hdr.map(h=>strip(h)), out={};
   for(const [k,t,key] of FIELDS){
@@ -473,9 +484,9 @@ function buildIdeas(exp,S){
     if(!area){ if(!loc) area=AREA_DEFAULT; else area=areaMap.get(strip(loc.slice(0,6)))||areaMap.get(strip(loc))||AREA_DEFAULT; }
     const lm=loc?loc.match(/\|([^|]*)\|/):null; const place=loc?(lm?lm[1]:loc):'—';
     const focusTxt=o.focus?String(o.focus):''; const fs=strip(focusTxt);
-    const focus={}; for(const f of FOCUS) focus[f]=fs.includes(FOCUS_KEY[f]);
-    const cat=o.cat?String(o.cat).replace(/"/g,'').trim():null;
-    let theme=null,coef=null; if(o.theme){const t=String(o.theme);theme=trim1(t.split('(')[0]);if(strip(theme)==='energeticka ucinnost')theme='Energie a účinnost';
+    const focus={}; for(const f of FOCUS) focus[f]=FOCUS_KEY[f].some(k=>fs.includes(k));
+    const cat=normCat(o.cat);
+    let theme=null,coef=null; if(o.theme){const t=String(o.theme);theme=trim1(t.split('(')[0]);theme=THEME_MAP[strip(theme)]||theme;
       const cm=t.match(/\(([\d.,]+)\)/); if(cm) coef=parseFloat(cm[1].replace(',','.'));}
     const rew1raw=num(o.rew1);
     const rew1=num(k.rew1)!==null?num(k.rew1):rew1raw;
@@ -483,12 +494,12 @@ function buildIdeas(exp,S){
     let sav; if(num(k.sav)!==null) sav=num(k.sav)||null; else sav=num(o.sav)||null;
     const cost=num(o.cost)||null;
     const resp=o.resp?trim1(String(o.resp)):null, rs=strip(resp);
-    const REJW=['zamitnuto','nebude realizovano'], DONEW=['zrealizovano'];
+    const REJW=['zamitnuto','nebude realizovano','rejected','will not be implemented','will not be realized','not implemented'], DONEW=['zrealizovano','implemented','realized','completed'];
     let realizer=null; if(resp&&!REJW.includes(rs)&&!DONEW.includes(rs)){const n2=namer(resp);realizer=n2.known?n2.name:resp;}
-    const ttz=strip(o.ttz), done=strip(o.done), ddate=dayOf(o.ddate);
+    const ttz=normTtz(o.ttz), done=normYes(o.done), ddate=dayOf(o.ddate);
     let phase=PH_FROM_TEXT(k.phase);
     if(!phase){
-      if(strip(o.status)==='akce probiha') phase='draft';
+      if(isDraftStatus(o.status)) phase='draft';
       else if(ttz==='zamitnuto'||REJW.includes(rs)) phase='rej';
       else if(done==='ano'||DONEW.includes(rs)||ddate!==null) phase='done';
       else if(ttz==='schvaleno'||cat||rew1raw!==null||realizer) phase='appr';
@@ -501,10 +512,10 @@ function buildIdeas(exp,S){
       id, src:o.src, date, year:dYear(date), month:monthKey(date),
       title:clean(o.title)||clean(o.title2)||'(bez názvu – koncept)',
       who:nm.name, whoNew:!!first&&!nm.known, team, nAuth, area, place, focusTxt, focus,
-      self:o.self?String(o.self):null, cat, theme, coef,
+      self:normCat(o.self), cat, theme, coef,
       rew1, rew2, rew:(rew1===null&&rew2===null)?null:(rew1||0)+(rew2||0), sav, cost,
       ttz:o.ttz?String(o.ttz):null, realizer, done:o.done?String(o.done):null, ddate, phase,
-      lead:(ddate!==null)?ddate-date:null, photo:!(o.photo===null||strip(o.photo)==='ne'),
+      lead:(ddate!==null)?ddate-date:null, photo:!(o.photo===null||['ne','no'].includes(strip(o.photo))),
       wd:((new Date(date*DAY).getUTCDay()+6)%7), time:t, band:t===null?null:(t>=0.25&&t<14/24?0:(t>=14/24&&t<22/24?1:2)),
       source:o.src==='E'?'POKA':(o.zdroj||'manual'), co:clean(o.co), proc:clean(o.proc), jak:clean(o.jak),
       note:[clean(o.note),clean(k.note)].filter(Boolean).join(' '), korr:kor.has(String(id)),
@@ -612,7 +623,7 @@ demoBanner:'<b>Ukázková data.</b> Jména a nápady jsou smyšlené. Pro vlastn
 newNames:n=>`<b>${n} ${n===1?'nové jméno':n<5?'nová jména':'nových jmen'}</b> ${n>1&&n<5?'nejsou':'není'} v převodní tabulce – zkontrolujte je v Nastavení.`,goSettings:'Otevřít nastavení',
 loaded:(f,n)=>`Načteno: ${f} · ${n} nápadů`,wbLoaded:(n,m,k)=>`Načten sešit: ${n} nápadů z exportu, ${m} doplňkových, ${k} korekcí`,settingsLoaded:'Nastavení načteno',
 noExport:'V souboru jsem nenašel export POKA (sloupec „Completion ID“).',readErr:'Soubor se nepodařilo přečíst.',saved:'Uloženo',
-ph:{done:'Zrealizováno',appr:'Schváleno – v realizaci',wait:'Čeká na hodnocení',draft:'Koncept v POKA',rej:'Zamítnuto'},
+phSplit:'Rozpad podle stavu (součet = celkem)',ph:{done:'Zrealizováno',appr:'Schváleno – v realizaci',wait:'Čeká na hodnocení',draft:'Koncept v POKA',rej:'Zamítnuto'},
 fo:{bozp:'Zdravá a bezpečná práce (BOZP)',quality:'Kvalita a reklamace',energy:'Energie a účinnost',muda:'MUDA (plýtvání)',scrap:'Scrap',other:'Jiné'},
 foShort:{bozp:'BOZP',quality:'Kvalita',energy:'Energie',muda:'MUDA',scrap:'Scrap',other:'Jiné'},
 wd:['Po','Út','St','Čt','Pá','So','Ne'],wdl:['Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota','Neděle'],bands:['06–14','14–22','22–06'],
@@ -630,7 +641,7 @@ chMonthly:'Nové nápady měsíčně a kumulativně',chMonthlyH:'Vybraný rok je
 chFunnel:'Od nápadu k realizaci',chPhase:'Aktuální fáze nápadů',chCat:'Kategorie podle technického týmu',chFocus:'Oblasti zaměření',chFocusH:'Předkladatel může vybrat více oblastí.',
 chArea:'Výrobní oblasti',chRate:'Míra realizace podle oblasti',chRateH:'Zrealizováno / schváleno.',chTop:'TOP 10 zlepšovatelů podle odměn',chReal:'Realizátoři: hotovo vs. otevřeno',
 findT:'Klíčová zjištění',lgSel:'Vybraný rok',lgOther:'Ostatní roky',lgCum:'Kumulativně',lgIdeas:'Nápady',lgPeople:'Zlepšovatelé',lgDone:'Zrealizováno',lgOpen:'Otevřeno',
-fun:['Založeno v POKA','Odesláno ke zpracování','Vyhodnoceno týmem','Schváleno','Zrealizováno (potvrzeno)'],
+fun:['Založeno v POKA','Odesláno ke zpracování','Vyhodnoceno týmem','Schváleno (vč. zrealizovaných)','Zrealizováno (potvrzeno)'],
 f1:(p,r)=>`Program zapojil ${p} zaměstnanců; ${r} z nich podalo 2 a více nápadů.`,
 f2:(s,r)=>`BOZP je téma č. 1 (${s} nápadů), zrealizováno je ale jen ${r} schválených BOZP nápadů.`,
 f3:(s,r,m)=>`Vyčíslený přínos ${s} ročně vs. odměny ${r}. Největší nápad tvoří ${m} přínosu – jeho realizace je klíčová.`,
@@ -640,7 +651,7 @@ f6:d=>`Předkladatelé se nadhodnocují: jen ${d} „DIAMANTŮ“ tým potvrdil 
 f7:(a,b,c)=>`Letos ${a} nápadů vs. ${b} loni ve stejném období (${c}).`,
 reco:'<b>Doporučení:</b> 1) povinně vyčíslit přínos u schválených nápadů · 2) měsíčně uzavírat realizaci v POKA (Zrealizováno + datum) · 3) každému schválenému nápadu určit realizátora a termín · 4) do 30 dní dát předkladateli zpětnou vazbu.',
 anTitle:'Analýza a statistiky',anSub:'Hodnoty respektují výběr roku nahoře (není-li uvedeno jinak).',
-tYears:'Srovnání let',tYearsH:'Celé období, nezávisí na výběru. Aktuální rok = do data reportu.',hYear:'Rok',hIdeas:'Nápady',hPeople:'Zlepšovatelé',hNewP:'Noví zlepšovatelé',hAppr:'Schváleno',hReal:'Zrealizováno',hRew:'Odměny',hAvgRew:'Ø odměna',
+tYears:'Srovnání let',tYearsH:'Celé období, nezávisí na výběru. Aktuální rok = do data reportu.',hYear:'Rok',hIdeas:'Nápady',hPeople:'Zlepšovatelé',hNewP:'Noví zlepšovatelé',hAppr:'Schváleno vč. zrealiz.',hReal:'Zrealizováno',hRew:'Odměny',hAvgRew:'Ø odměna',
 tFocus:'Oblasti zaměření',hShare:'Podíl',hApprRate:'Míra schválení*',hRealRate:'Míra realizace**',focusNote:'* schválené / (schválené + zamítnuté)   ** zrealizované / schválené',
 tBozp:'BOZP nápady – detail realizace',hInd:'Ukazatel',hBozp:'BOZP',hOther:'Ostatní',hTotal:'Celkem',
 bz:['Nápady','Schválené','Zrealizované (potvrzeno)','Schválené – čeká na realizaci','Zamítnuté','Čeká na hodnocení','Schválené bez realizátora','Odměny','Ø doba do realizace (dny)','Míra realizace (zrealizované / schválené)','Míra schválení'],
@@ -731,7 +742,7 @@ demoBanner:'<b>Sample data.</b> Names and ideas are fictional. Upload a POKA exp
 newNames:n=>`<b>${n} new ${n===1?'name':'names'}</b> not in the name table – check them in Settings.`,goSettings:'Open settings',
 loaded:(f,n)=>`Loaded: ${f} · ${n} ideas`,wbLoaded:(n,m,k)=>`Workbook loaded: ${n} ideas from export, ${m} additional, ${k} corrections`,settingsLoaded:'Settings loaded',
 noExport:'No POKA export found in the file (column “Completion ID”).',readErr:'The file could not be read.',saved:'Saved',
-ph:{done:'Implemented',appr:'Approved – in implementation',wait:'Awaiting evaluation',draft:'Draft in POKA',rej:'Rejected'},
+phSplit:'Breakdown by status (sums to total)',ph:{done:'Implemented',appr:'Approved – in implementation',wait:'Awaiting evaluation',draft:'Draft in POKA',rej:'Rejected'},
 fo:{bozp:'Healthy and safe work (H&S)',quality:'Quality and complaints',energy:'Energy and efficiency',muda:'MUDA (waste)',scrap:'Scrap',other:'Other'},
 foShort:{bozp:'H&S',quality:'Quality',energy:'Energy',muda:'MUDA',scrap:'Scrap',other:'Other'},
 wd:['Mo','Tu','We','Th','Fr','Sa','Su'],wdl:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],bands:['06–14','14–22','22–06'],
@@ -749,7 +760,7 @@ chMonthly:'New ideas per month and cumulative',chMonthlyH:'Selected year highlig
 chFunnel:'From idea to implementation',chPhase:'Current idea status',chCat:'Category by technical team',chFocus:'Focus areas',chFocusH:'Submitters can choose more than one area.',
 chArea:'Production areas',chRate:'Implementation rate by area',chRateH:'Implemented / approved.',chTop:'TOP 10 contributors by rewards',chReal:'Implementers: done vs. open',
 findT:'Key findings',lgSel:'Selected year',lgOther:'Other years',lgCum:'Cumulative',lgIdeas:'Ideas',lgPeople:'Contributors',lgDone:'Done',lgOpen:'Open',
-fun:['Created in POKA','Submitted for processing','Evaluated by team','Approved','Implemented (confirmed)'],
+fun:['Created in POKA','Submitted for processing','Evaluated by team','Approved (incl. implemented)','Implemented (confirmed)'],
 f1:(p,r)=>`The programme involved ${p} employees; ${r} of them submitted 2 or more ideas.`,
 f2:(s,r)=>`H&S is topic no. 1 (${s} of ideas), but only ${r} of approved H&S ideas are implemented.`,
 f3:(s,r,m)=>`Quantified benefit ${s} per year vs. rewards ${r}. The largest idea makes up ${m} of the benefit – its implementation is key.`,
@@ -759,7 +770,7 @@ f6:d=>`Submitters overrate their ideas: only ${d} of “DIAMANTs” were confirm
 f7:(a,b,c)=>`This year ${a} ideas vs. ${b} last year in the same period (${c}).`,
 reco:'<b>Recommendations:</b> 1) make benefit quantification mandatory for approved ideas · 2) close implementation in POKA monthly (Implemented + date) · 3) assign an implementer and deadline to every approved idea · 4) give the submitter feedback within 30 days.',
 anTitle:'Analysis and statistics',anSub:'Values follow the year selection above (unless stated otherwise).',
-tYears:'Year comparison',tYearsH:'Whole period, independent of selection. Current year = up to report date.',hYear:'Year',hIdeas:'Ideas',hPeople:'Contributors',hNewP:'New contributors',hAppr:'Approved',hReal:'Implemented',hRew:'Rewards',hAvgRew:'Avg reward',
+tYears:'Year comparison',tYearsH:'Whole period, independent of selection. Current year = up to report date.',hYear:'Year',hIdeas:'Ideas',hPeople:'Contributors',hNewP:'New contributors',hAppr:'Approved incl. implemented',hReal:'Implemented',hRew:'Rewards',hAvgRew:'Avg reward',
 tFocus:'Focus areas',hShare:'Share',hApprRate:'Approval rate*',hRealRate:'Implementation rate**',focusNote:'* approved / (approved + rejected)   ** implemented / approved',
 tBozp:'H&S ideas – implementation detail',hInd:'Indicator',hBozp:'H&S',hOther:'Other',hTotal:'Total',
 bz:['Ideas','Approved','Implemented (confirmed)','Approved – awaiting implementation','Rejected','Awaiting evaluation','Approved without implementer','Rewards','Avg time to implementation (days)','Implementation rate (implemented / approved)','Approval rate'],
@@ -987,9 +998,11 @@ function vAn(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,st.data.
   const drRows=t('dr').map((l,k)=>{const a=sel.filter(grp[k]),ap=cnt(a,isAppr),rj=cnt(a,i=>i.phase==='rej');return tr([esc(l),R(fN(a.length)),R(fN(ap)),R(fP(div(ap,ap+rj))),R(fM(div(sumN(a,i=>i.rew),cnt(a,i=>i.rew>0))))])});
   const RZ=realizers(sel);const reRows=RZ.map(x=>tr([esc(x.who),R(fN(x.n)),R(fN(x.done)),R(fN(x.open)),R(`<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end">${fP(div(x.done,x.n))}<div class="bar" style="width:70px"><i style="width:${Math.round(div(x.done,x.n)*100)}%;background:var(--lg)"></i></div></div>`)]));
   const kpiRows=[[t('k').total,fN(M.total)],[t('k').people,fN(M.people)],[T[st.lang].fun[2],fN(M.evald)],[t('hAppr'),fN(M.appr)],[t('k').appr,fP(M.apprRate)],[t('k').real,fN(M.real)],
-    [t('k').wait,fN(M.waiting)],[t('ph').draft,fN(M.drafts)],[t('k').rew,fM(M.rewards)],[t('k').sav,fM(M.savings)],[t('k').roi,fX(M.roi)],[t('dLead'),fN(M.lead)+' '+t('days')],[t('k').old,fN(M.old90)],[t('k').char,fM(M.chTot)]].map(r=>tr([esc(r[0]),R(`<b>${r[1]}</b>`)]));
+    [t('k').wait,fN(M.waiting)],[t('ph').draft,fN(M.drafts)],[t('k').rew,fM(M.rewards)],[t('k').sav,fM(M.savings)],[t('k').roi,fX(M.roi)],[t('dLead'),fN(M.lead)+' '+t('days')],[t('k').old,fN(M.old90)],[t('k').char,fM(M.chTot)]].map(r=>tr([esc(r[0]),R(`<b>${r[1]}</b>`)])).join('')
+    +`<tr><td colspan="2" style="padding-top:10px"><b>${esc(t('phSplit'))}</b></td></tr>`
+    +['done','appr','wait','rej','draft'].map(p=>tr(['&nbsp;&nbsp;'+esc(t('ph')[p]),R(fN(cnt(sel,i=>i.phase===p)))])).join('');
   $('#v-an').innerHTML=`<div class="vhead"><div><h2>${esc(t('anTitle'))}</h2><p class="sub">${esc(t('anSub'))} · ${esc(scopeTxt())}</p></div></div>
-  <div class="grid">${panel('c4',t('tKpi'),'',table([t('hInd'),[t('hTotal'),'r']],kpiRows))}
+  <div class="grid">${panel('c4',t('tKpi'),'',table([t('hInd'),[t('hTotal'),'r']],[kpiRows]))}
    <div class="c8" style="display:flex;flex-direction:column;gap:16px">${panel('',t('tYears'),t('tYearsH'),table([t('hYear'),[t('hIdeas'),'r'],[t('hPeople'),'r'],[t('hNewP'),'r'],[t('hAppr'),'r'],[t('hReal'),'r'],[t('hRew'),'r'],[t('hAvgRew'),'r']],yRows))}
    ${panel('',t('tFocus'),t('focusNote'),table([t('chFocus'),[t('hIdeas'),'r'],[t('hShare'),'r'],[t('hAppr'),'r'],[t('hReal'),'r'],[t('hRew'),'r'],[t('hApprRate'),'r'],[t('hRealRate'),'r']],fRows))}</div>
    ${panel('c6',t('tBozp'),'',table([t('hInd'),[t('hBozp'),'r'],[t('hOther'),'r'],[t('hTotal'),'r']],bzRows))}

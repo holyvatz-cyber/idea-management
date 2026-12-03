@@ -146,9 +146,11 @@ function vAn(){const sel=selIdeas(),all=st.data.ideas,M=metrics(sel,all,st.data.
   const drRows=t('dr').map((l,k)=>{const a=sel.filter(grp[k]),ap=cnt(a,isAppr),rj=cnt(a,i=>i.phase==='rej');return tr([esc(l),R(fN(a.length)),R(fN(ap)),R(fP(div(ap,ap+rj))),R(fM(div(sumN(a,i=>i.rew),cnt(a,i=>i.rew>0))))])});
   const RZ=realizers(sel);const reRows=RZ.map(x=>tr([esc(x.who),R(fN(x.n)),R(fN(x.done)),R(fN(x.open)),R(`<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end">${fP(div(x.done,x.n))}<div class="bar" style="width:70px"><i style="width:${Math.round(div(x.done,x.n)*100)}%;background:var(--lg)"></i></div></div>`)]));
   const kpiRows=[[t('k').total,fN(M.total)],[t('k').people,fN(M.people)],[T[st.lang].fun[2],fN(M.evald)],[t('hAppr'),fN(M.appr)],[t('k').appr,fP(M.apprRate)],[t('k').real,fN(M.real)],
-    [t('k').wait,fN(M.waiting)],[t('ph').draft,fN(M.drafts)],[t('k').rew,fM(M.rewards)],[t('k').sav,fM(M.savings)],[t('k').roi,fX(M.roi)],[t('dLead'),fN(M.lead)+' '+t('days')],[t('k').old,fN(M.old90)],[t('k').char,fM(M.chTot)]].map(r=>tr([esc(r[0]),R(`<b>${r[1]}</b>`)]));
+    [t('k').wait,fN(M.waiting)],[t('ph').draft,fN(M.drafts)],[t('k').rew,fM(M.rewards)],[t('k').sav,fM(M.savings)],[t('k').roi,fX(M.roi)],[t('dLead'),fN(M.lead)+' '+t('days')],[t('k').old,fN(M.old90)],[t('k').char,fM(M.chTot)]].map(r=>tr([esc(r[0]),R(`<b>${r[1]}</b>`)])).join('')
+    +`<tr><td colspan="2" style="padding-top:10px"><b>${esc(t('phSplit'))}</b></td></tr>`
+    +['done','appr','wait','rej','draft'].map(p=>tr(['&nbsp;&nbsp;'+esc(t('ph')[p]),R(fN(cnt(sel,i=>i.phase===p)))])).join('');
   $('#v-an').innerHTML=`<div class="vhead"><div><h2>${esc(t('anTitle'))}</h2><p class="sub">${esc(t('anSub'))} · ${esc(scopeTxt())}</p></div></div>
-  <div class="grid">${panel('c4',t('tKpi'),'',table([t('hInd'),[t('hTotal'),'r']],kpiRows))}
+  <div class="grid">${panel('c4',t('tKpi'),'',table([t('hInd'),[t('hTotal'),'r']],[kpiRows]))}
    <div class="c8" style="display:flex;flex-direction:column;gap:16px">${panel('',t('tYears'),t('tYearsH'),table([t('hYear'),[t('hIdeas'),'r'],[t('hPeople'),'r'],[t('hNewP'),'r'],[t('hAppr'),'r'],[t('hReal'),'r'],[t('hRew'),'r'],[t('hAvgRew'),'r']],yRows))}
    ${panel('',t('tFocus'),t('focusNote'),table([t('chFocus'),[t('hIdeas'),'r'],[t('hShare'),'r'],[t('hAppr'),'r'],[t('hReal'),'r'],[t('hRew'),'r'],[t('hApprRate'),'r'],[t('hRealRate'),'r']],fRows))}</div>
    ${panel('c6',t('tBozp'),'',table([t('hInd'),[t('hBozp'),'r'],[t('hOther'),'r'],[t('hTotal'),'r']],bzRows))}
